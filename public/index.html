@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MY NATURE WORLD v1.3</title>
+<title>쉼온라인</title>
 <meta name="claude:search" content="캠핑과 낚시를 즐기는 카툰풍 3D 브라우저 게임 시제품입니다. 캐릭터를 움직여 낚시하고 모닥불에서 쉬며 탐험 미션을 완료합니다. 헤이븐 파크나 모여봐요 동물의 숲 같은 힐링 게임과 비슷한 분위기입니다.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd6ff;font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -39,7 +39,7 @@ button:focus-visible{outline:3px solid #2a6df4}
 <div id="fx" hidden><canvas id="fxc"></canvas><div id="fxt"></div><div id="fxb"><button id="fxm">🍡 마시멜로 굽기</button><button id="fxs">🔊 소리 끄기</button><button id="fxx">✕ 불멍 끝내기</button></div></div>
 <div id="actp" hidden><div class="pt">🏕 캠핑 활동</div><button id="a1">🪓 장작패기</button><button id="a2">⛺ 텐트 치기</button><button id="a3">🌌 별 보기</button><button id="a4">☕ 커피 끓이기</button><button id="a5">🐟 생선구이</button><button id="a6">✨ 반딧불 잡기</button><button id="a7">🪨 물수제비</button><button id="a8">🎸 기타 치기</button><button id="a9">😴 해먹 낮잠</button><button id="a10">📸 사진 찍기</button><button id="a11">🖼 앨범</button><button id="a12">🌼 꽃밭 산책</button><button id="a13">🌧 빗소리 텐트</button><button id="aX" class="px">닫기</button></div>
 <div id="ax" hidden><canvas id="axc"></canvas><div id="axt"></div><div id="axh"></div><div id="axb"><button id="axx">✕ 그만하기</button></div></div>
-<div id="entry"><div class="card"><div class="ttl">MY NATURE WORLD</div><div class="sub">조용한 캠핑·낚시 마을</div><canvas id="en-prev" width="20" height="28"></canvas><div id="en-name"></div><button id="en-re">이름 카드 다시 뽑기</button><button id="en-col">옷 색 바꾸기</button><button id="en-go" class="go">입장하기</button><p>설치·가입 없이 바로 입장해요. 사람이 적을 땐 봇 캠퍼가 마을을 채워 줘요.</p></div></div>
+<div id="entry"><div class="card"><div class="ttl">쉼온라인</div><div class="sub">조용한 캠핑·낚시 마을</div><canvas id="en-prev" width="20" height="28"></canvas><div id="en-name"></div><button id="en-re">이름 카드 다시 뽑기</button><button id="en-col">옷 색 바꾸기</button><button id="en-go" class="go">입장하기</button><p>설치·가입 없이 바로 입장해요. 사람이 적을 땐 봇 캠퍼가 마을을 채워 줘요.</p></div></div>
 <div id="pad"><i></i><button data-k="ArrowUp">▲</button><i></i><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button></div>
 <div id="btns"><button id="bF">🎣 낚시</button><button id="bE">🔥 불멍</button><button id="bL">🏮 초롱 5코인</button><button id="bC">👕 옷 색</button><button id="bN">🌙 밤/낮</button><button id="bR">🏃 달리기</button><button id="bA">🏕 활동</button><button id="bT">📋 기록</button><button id="bM">💬 말하기</button><button id="bZi">🔍 확대</button><button id="bZo">🔎 축소</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -401,7 +401,7 @@ const garden={title:'🌼 꽃밭 산책',hint:'마음에 드는 꽃을 탭해서
   if(!this.f.length){this.cl+=dt;if(this.cl>1.8)actClose()}}};
 let album=[];try{album=JSON.parse(localStorage.getItem('mnw-album')||'[]')}catch(e){}
 const flash=document.createElement('div');flash.style.cssText='position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7;transition:opacity .35s';document.body.appendChild(flash);
-const snap=()=>{try{R.render(S,C);const src=R.domElement,c=document.createElement('canvas');c.width=480;c.height=Math.round(480*src.height/src.width);const q=c.getContext('2d');q.drawImage(src,0,0,c.width,c.height);q.fillStyle='rgba(0,0,0,.4)';q.fillRect(0,c.height-26,c.width,26);q.fillStyle='#fff';q.font='14px sans-serif';q.textAlign='right';q.fillText('MY NATURE WORLD · '+new Date().toLocaleDateString('ko-KR'),c.width-8,c.height-9);
+const snap=()=>{try{R.render(S,C);const src=R.domElement,c=document.createElement('canvas');c.width=480;c.height=Math.round(480*src.height/src.width);const q=c.getContext('2d');q.drawImage(src,0,0,c.width,c.height);q.fillStyle='rgba(0,0,0,.4)';q.fillRect(0,c.height-26,c.width,26);q.fillStyle='#fff';q.font='14px sans-serif';q.textAlign='right';q.fillText('쉼온라인 · '+new Date().toLocaleDateString('ko-KR'),c.width-8,c.height-9);
  album.unshift(c.toDataURL('image/jpeg',.7));if(album.length>12)album.length=12;try{localStorage.setItem('mnw-album',JSON.stringify(album))}catch(e){}
  flash.style.opacity=1;setTimeout(()=>{flash.style.opacity=0},80);tone(1400,.04,'square',.08);setTimeout(()=>tone(900,.07,'square',.08),60);gx(1);say('📸 찰칵! 앨범에 저장했어요 ('+album.length+'/12)');save()}catch(e){say('사진을 저장하지 못했어요')}};
 const alb=document.createElement('div');alb.hidden=true;alb.style.cssText='position:fixed;inset:0;background:rgba(10,12,10,.94);z-index:8;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 50px) 12px 80px;color:#fff';document.body.appendChild(alb);
