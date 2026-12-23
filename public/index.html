@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>쉼온라인 v2.3 다듬기</title>
+<title>쉼온라인 v2.4 유입</title>
 <meta name="claude:search" content="캠핑과 낚시를 즐기는 카툰풍 3D 브라우저 게임 시제품입니다. 캐릭터를 움직여 낚시하고 모닥불에서 쉬며 탐험 미션을 완료합니다. 헤이븐 파크나 모여봐요 동물의 숲 같은 힐링 게임과 비슷한 분위기입니다.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd6ff;font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -35,6 +35,20 @@ button:focus-visible{outline:3px solid #2a6df4}
 #grade{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at 50% 42%,transparent 50%,rgba(8,28,18,.30) 100%),linear-gradient(180deg,rgba(255,214,140,.12),transparent 32%,transparent 70%,rgba(6,24,16,.18))}
 body.night #grade{background:radial-gradient(ellipse at 50% 42%,transparent 44%,rgba(2,6,20,.5) 100%),linear-gradient(180deg,rgba(90,130,220,.10),transparent 40%,transparent 68%,rgba(2,6,18,.34))}
 #ax::after,#fx::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 44%,transparent 46%,rgba(3,8,16,.46) 100%),linear-gradient(180deg,rgba(255,205,130,.08),transparent 34%,transparent 66%,rgba(3,8,16,.26))}
+
+.lead{font-size:16px;font-weight:800;color:#1d5c33;line-height:1.45}
+.today{background:#fff7df;border:1px solid #f0d48a;border-radius:14px;padding:8px 11px;font-size:13px;line-height:1.55;color:#6b5420;width:100%;box-sizing:border-box}
+.subrow{display:flex;gap:7px;width:100%}
+.subrow button{flex:1;font-size:12px;padding:8px 4px;color:#55705f}
+.card .go{font-size:19px;padding:18px}
+#first{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);z-index:8;width:min(92vw,360px);background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(233,246,236,.97));color:#274434;border-radius:22px;box-shadow:0 18px 44px rgba(10,35,20,.42);padding:16px;text-align:center}
+#first[hidden]{display:none}
+#first h2{margin:0 0 4px;font-size:19px}
+#first p{margin:0 0 12px;font-size:13px;color:#5b7264}
+#first .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#first .acts button{padding:13px 3px;font-size:14px;background:#eef7ef}
+#first .skip{margin-top:9px;background:transparent;border:0;box-shadow:none;color:#6d8577;font-size:13px;padding:6px}
+#btns button{word-break:keep-all}#bInvite{grid-column:span 2;background:linear-gradient(180deg,#fff3cf,#ffe08a)}
 </style></head><body>
 <div id="grade"></div>
 <div id="hud"><span class="box" id="s1"></span><span class="box" id="s2"></span><div class="box" id="mi"></div></div>
@@ -43,9 +57,10 @@ body.night #grade{background:radial-gradient(ellipse at 50% 42%,transparent 44%,
 <div id="fx" hidden><canvas id="fxc"></canvas><div id="fxt"></div><div id="fxb"><button id="fxm">🍡 마시멜로 굽기</button><button id="fxs">🔊 소리 끄기</button><button id="fxx">✕ 불멍 끝내기</button></div></div>
 <div id="actp" hidden><div class="pt">🏕 캠핑 활동</div><button id="a1">🪓 장작패기</button><button id="a2">⛺ 텐트 치기</button><button id="a3">🌌 별 보기</button><button id="a4">☕ 커피 끓이기</button><button id="a5">🐟 생선구이</button><button id="a6">✨ 반딧불 잡기</button><button id="a7">🪨 물수제비</button><button id="a8">🎸 기타 치기</button><button id="a9">😴 해먹 낮잠</button><button id="a10">📸 사진 찍기</button><button id="a11">🖼 앨범</button><button id="a12">🌼 꽃밭 산책</button><button id="a13">🌧 빗소리 텐트</button><button id="a16">🍎 열매 따기</button><button id="a17">🛶 나룻배 타기</button><button id="a18">🪁 연 날리기</button><button id="a14">📖 도감</button><button id="a15">🛒 상점</button><button id="aX" class="px">닫기</button></div>
 <div id="ax" hidden><canvas id="axc"></canvas><div id="axt"></div><div id="axh"></div><div id="axb"><button id="axx">✕ 그만하기</button></div></div>
-<div id="entry"><div class="card"><div class="ttl">쉼온라인</div><div class="sub">실사 애니메이션처럼 다듬은 고급 카툰 3D 캠핑·낚시 마을</div><canvas id="en-prev" width="20" height="28"></canvas><div id="en-name"></div><button id="en-re">이름 카드 다시 뽑기</button><button id="en-col">옷 색 바꾸기</button><button id="en-go" class="go">입장하기</button><p>설치·가입 없이 바로 입장해요. 사람이 적을 땐 봇 캠퍼가 마을을 채워 줘요.</p></div></div>
+<div id="entry"><div class="card"><div class="ttl">쉼온라인</div><div class="lead">무료로 자연에서 쉬고<br>사람들과 인사하는 곳</div><div class="today" id="todayLine"></div><canvas id="en-prev" width="20" height="28"></canvas><div id="en-name"></div><button id="en-go" class="go">바로 쉬러 가기</button><div class="subrow"><button id="en-re">이름 다시 뽑기</button><button id="en-col">옷 색 바꾸기</button></div><p>설치·가입 없이 바로 입장해요.</p></div></div>
+<div id="first" hidden><h2>오늘은 어떻게 쉴까요?</h2><p>하나만 골라 보세요. 바로 시작돼요.</p><div class="acts"><button id="firstSit">🪑 앉아 쉬기</button><button id="firstWalk">🚶 천천히 걷기</button><button id="firstHi">👋 인사하기</button></div><button class="skip" id="firstSkip">건너뛰기 ✕</button></div>
 <div id="pad"><i></i><button data-k="ArrowUp">▲</button><i></i><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button></div>
-<div id="btns"><button id="bF">🎣 낚시</button><button id="bE">🔥 불멍</button><button id="bL">🏮 초롱 5코인</button><button id="bC">👕 옷 색</button><button id="bN">🌙 밤/낮</button><button id="bR">🏃 달리기</button><button id="bA">🏕 활동</button><button id="bT">📋 기록</button><button id="bM">💬 말하기</button><button id="bZi">🔍 확대</button><button id="bZo">🔎 축소</button></div>
+<div id="btns"><button id="bF">🎣 낚시</button><button id="bE">🔥 불멍</button><button id="bL">🏮 초롱 5코인</button><button id="bC">👕 옷 색</button><button id="bN">🌙 밤/낮</button><button id="bR">🏃 달리기</button><button id="bA">🏕 활동</button><button id="bT">📋 기록</button><button id="bM">💬 말하기</button><button id="bZi">🔍 확대</button><button id="bZo">🔎 축소</button><button id="bInvite">💌 친구 초대</button></div>
 <script>window.addEventListener('error',function(e){var n=document.getElementById('en-name');if(n&&!window.__gameReady)n.textContent='불러오기 오류: '+(e.message||'알 수 없음')});</script><script>
 /**
  * @license
@@ -483,9 +498,23 @@ const prev=$('en-prev'),draw=()=>{const q=prev.getContext('2d');q.clearRect(0,0,
  q.fillStyle=hat;q.beginPath();q.ellipse(10,3.4,6.4,1.6,0,0,6.3);q.fill();q.beginPath();q.ellipse(10,2.6,3.6,2.2,0,Math.PI,6.3);q.fill();
  q.fillStyle='#222';q.fillRect(8,7,1,1.4);q.fillRect(11.4,7,1,1.4);q.fillStyle='rgba(255,150,150,.8)';q.fillRect(6.6,8.8,1.6,1);q.fillRect(12,8.8,1.6,1)};
 draw();$('en-name').textContent=st.name;
+
+let pose=null,poseT=0;
+const DAILY=[['오늘도 천천히 쉬어 가요.','오늘은 호숫가 노을이 좋아요.'],['바람이 살랑이는 날이에요.','오늘은 모닥불 곁 자리가 포근해요.'],['잠깐 멈춰도 괜찮아요.','오늘은 꽃밭 쪽 산책이 좋아요.'],['따뜻한 인사 한마디 어때요?','오늘은 전망 언덕에서 마을이 잘 보여요.'],['호흡을 길게 쉬어 보세요.','오늘은 열매 숲 그늘이 시원해요.'],['오늘의 쉼을 골라 보세요.','오늘은 나룻배 타기 좋은 물결이에요.'],['혼자 와도, 같이 와도 좋아요.','오늘은 별 보기 좋은 밤하늘이에요.']];
+const dayNo=Math.floor((Date.now()-new Date(new Date().getFullYear(),0,0))/864e5),todayPick=DAILY[dayNo%DAILY.length];
+$('todayLine').innerHTML='🌿 '+todayPick[0]+'<br>📍 '+todayPick[1];
+const copyInvite=async()=>{const txt='쉼온라인에서 같이 쉬어요. 옆자리 비워뒀어요 🌿\nhttps://nature-world-online.onrender.com';
+ try{await navigator.clipboard.writeText(txt)}catch(e){const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}
+ say('💌 초대 링크를 복사했어요. 친구에게 보내 보세요!');const b=$('bInvite');if(b){const o=b.textContent;b.textContent='✅ 복사 완료';setTimeout(()=>b.textContent=o,2200)}};
+$('bInvite').onclick=copyInvite;
+const closeFirst=()=>{$('first').hidden=true};
+$('firstSkip').onclick=closeFirst;
+$('firstSit').onclick=()=>{closeFirst();P.position.set(FIRE.x-2.2,0,FIRE.z+2.1);P.rotation.y=Math.atan2(FIRE.x-P.position.x,FIRE.z-P.position.z);pose='sit';poseT=tt+14;say('🪑 모닥불 곁에 앉았어요. 천천히 쉬어 가요.')};
+$('firstWalk').onclick=()=>{closeFirst();pose=null;K.ArrowUp=1;say('🚶 천천히 걸어 볼게요. 방향 버튼으로 멈출 수 있어요.');setTimeout(()=>{K.ArrowUp=0},3000)};
+$('firstHi').onclick=()=>{closeFirst();pose='wave';poseT=tt+3;const t='안녕하세요! 👋';own(t);if(net.ok&&ws&&ws.readyState===1)ws.send(JSON.stringify({t:'chat',m:t}));say('👋 인사를 건넸어요.')};
 $('en-re').onclick=()=>{st.name=newName();$('en-name').textContent=st.name};
 $('en-col').onclick=()=>{color();draw()};
-$('en-go').onclick=()=>{started=true;$('entry').style.display='none';pt=mkTag(st.name);P.add(pt);netJoin();save();say('어서 오세요, '+st.name+'님!')};
+$('en-go').onclick=()=>{started=true;$('entry').style.display='none';pt=mkTag(st.name);P.add(pt);netJoin();save();say('어서 오세요, '+st.name+'님!');$('first').hidden=false};
 $('bT').onclick=()=>{$('rec').hidden=!$('rec').hidden};
 
 // 온라인 (서버 연결)
@@ -1899,6 +1928,9 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05
  p.y=Math.abs(p.z-DOCK.z)<DOCK.w&&p.x>DOCK.x1&&p.x<DOCK.x2?.31:0;
  const fg=fishT>0;frame=mv?Math.floor(tt*(r2?10:7))%2+1:0;
  animBlockAvatar(pav,!!mv,tt,fg);
+ if(pose&&tt>poseT)pose=null;
+ if(pose==='sit'&&!mv){pav.legL.rotation.x=pav.legR.rotation.x=-1.35;pav.armL.rotation.x=pav.armR.rotation.x=-.35;pav.g.position.y=-.42}
+ if(pose==='wave'&&!mv){pav.armR.rotation.x=-2.65+Math.sin(tt*9)*.45}
  animBlockAvatar(dokAv,false,tt,false);if(near(5.2,11,3)&&tt>dlg){dlg=tt+12;say(DL[dli++%3])}
  bob.visible=ring.visible=line.visible=fg;
  if(fg){const d=Math.max(2.5,Math.hypot(p.x-LK.x,p.z-LK.z)-LK.r+2.5),a=P.rotation.y,ph=tt*1.2%1,xs=face==='l'?-1:1;
