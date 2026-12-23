@@ -2344,7 +2344,7 @@ window.__gameReady=true;
       <li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li>
       <li><b>설치</b>를 누르면 끝이에요 🎉</li>
     </ol>
-    <button id="pwaGuideClose" type="button" style="display:block;width:100%;margin-top:18px;padding:13px;border:0;border-radius:14px;background:#2e7d52;color:#fff;font-size:16px;font-weight:700;cursor:pointer">알겠어요</button>
+    <p style="margin:12px 0 0;color:#8a5a2b;background:#fff3d6;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55">⚠️ 앱 안 브라우저에서는 설치가 안 돼요.<br>아래 버튼으로 링크를 복사해 <b>크롬</b>에 붙여넣어 열고 설치해 주세요.</p><button id="pwaCopyLink" type="button" style="display:block;width:100%;margin-top:12px;padding:13px;border:0;border-radius:14px;background:#274435;color:#fff;font-size:16px;font-weight:700;cursor:pointer">🔗 링크 복사하기</button><button id="pwaGuideClose" type="button" style="display:block;width:100%;margin-top:18px;padding:13px;border:0;border-radius:14px;background:#2e7d52;color:#fff;font-size:16px;font-weight:700;cursor:pointer">알겠어요</button>
   </div>
 </div>
 <script>
@@ -2354,9 +2354,14 @@ window.__gameReady=true;
   var btn=document.getElementById('pwaInstallBtn'), guide=document.getElementById('pwaGuide');
   if(window.matchMedia('(display-mode: standalone)').matches) btn.style.display='none';
   btn.addEventListener('click',function(){
-    if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;});}
-    else guide.style.display='flex';
+    if(deferred){
+      var d=deferred; deferred=null;
+      try{ d.prompt(); d.userChoice.then(function(r){ if(!r||r.outcome!=='accepted') guide.style.display='flex'; }); }
+      catch(e){ guide.style.display='flex'; }
+      setTimeout(function(){ if(guide.style.display!=='flex' && !window.matchMedia('(display-mode: standalone)').matches) guide.style.display='flex'; },2500);
+    } else guide.style.display='flex';
   });
+  document.getElementById('pwaCopyLink').addEventListener('click',function(){var b=this;var t='https://nature-world-online.onrender.com';function done(){b.textContent='✅ 복사 완료! 크롬에 붙여넣어 주세요';}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done).catch(function(){fallback();});}else fallback();function fallback(){var ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){b.textContent=t;}ta.remove();}});
   document.getElementById('pwaGuideClose').addEventListener('click',function(){guide.style.display='none';});
   guide.addEventListener('click',function(e){if(e.target===guide)guide.style.display='none';});
   if('serviceWorker' in navigator && location.protocol==='https:'){
