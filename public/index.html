@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>쉼온라인 v3.5 밤호수</title>
+<title>쉼온라인 v3.6 밤호수</title>
 <meta name="claude:search" content="캠핑과 낚시를 즐기는 카툰풍 3D 브라우저 게임 시제품입니다. 캐릭터를 움직여 낚시하고 모닥불에서 쉬며 탐험 미션을 완료합니다. 헤이븐 파크나 모여봐요 동물의 숲 같은 힐링 게임과 비슷한 분위기입니다.">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#9fd6ff;font-family:system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -65,6 +65,13 @@ body.night #grade{background:radial-gradient(ellipse at 50% 42%,transparent 44%,
 #bPlace{grid-column:span 2;background:linear-gradient(180deg,#e3f2ff,#bfe0ff)}
 #actp .pt{grid-column:span 2}
 
+
+/* v3.6 활동 하나로 통일 */
+#actp .actH{grid-column:1/-1;color:#ffe3b8;font-weight:800;font-size:14px;padding:8px 2px 0;text-align:left}
+#actp .actH:first-of-type{padding-top:2px}
+#fishBtn{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:15;padding:14px 22px;border-radius:999px;font-size:16px;background:linear-gradient(180deg,#ffb35c,#f07f2e);color:#fff8ec}
+#fishBtn[hidden]{display:none}
+#actp button{padding:12px 6px;font-size:15px}
 </style><link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#07304a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -157,13 +164,14 @@ button:active{background:linear-gradient(180deg,#ffb35c,#f07f2e);color:#fff8ec}
 <div id="msg"></div>
 <div id="rec" hidden></div><div id="chatp" hidden></div>
 <div id="fx" hidden><canvas id="fxc"></canvas><div id="fxt"></div><div id="fxb"><button id="fxm">🍡 마시멜로</button><button id="fxs">🔊 소리</button><button id="fxx">✕</button></div></div>
-<div id="actp" hidden><div class="pt">🏕 활동</div><button id="a1">🪓 장작패기</button><button id="a2">⛺ 텐트 치기</button><button id="a3">🌌 별 보기</button><button id="a4">☕ 커피 끓이기</button><button id="a5">🐟 생선구이</button><button id="a6">✨ 반딧불 잡기</button><button id="a7">🪨 물수제비</button><button id="a8">🎸 기타 치기</button><button id="a9">😴 해먹 낮잠</button><button id="a10">📸 사진 찍기</button><button id="a11">🖼 앨범</button><button id="a12">🌼 꽃밭 산책</button><button id="a13">🌧 빗소리 텐트</button><button id="a16">🍎 열매 따기</button><button id="a17">🛶 나룻배 타기</button><button id="a18">🪁 연 날리기</button><button id="a14">📖 도감</button><button id="a15">🛒 상점</button><button id="aX" class="px">✕</button></div>
+<div id="actp" hidden><div class="pt">🏕 활동</div><div class="actH" id="actHRep" style="display:none"></div><button id="a1">🪓 장작패기</button><button id="a2">⛺ 텐트 치기</button><button id="a3">🌌 별 보기</button><button id="a4">☕ 커피 끓이기</button><button id="a5">🐟 생선구이</button><button id="a6">✨ 반딧불 잡기</button><button id="a7">🪨 물수제비</button><button id="a8">🎸 기타 치기</button><button id="a9">😴 해먹 낮잠</button><button id="a10">📸 사진 찍기</button><button id="a11">🖼 앨범</button><button id="a12">🌼 꽃밭 산책</button><button id="a13">🌧 빗소리 텐트</button><button id="a16">🍎 열매 따기</button><button id="a17">🛶 나룻배 타기</button><button id="a18">🪁 연 날리기</button><div class="actH" id="actHCommon">🌿 모든 활동</div><button id="bE">🔥 불멍</button><button id="bF">🎣 낚시</button><button id="aX" class="px">✕</button></div>
 <div id="ax" hidden><canvas id="axc"></canvas><div id="axt"></div><div id="axh"></div><div id="axb"><button id="axx">✕</button></div></div>
 <div id="entry"><div class="card"><div class="ttl">쉼온라인</div><div class="today" id="todayLine"></div><canvas id="en-prev" width="20" height="28"></canvas><div id="en-name"></div><button id="en-go" class="go">바로 쉬러 가기</button><div class="subrow"><button id="en-re" title="이름 바꾸기" aria-label="이름 바꾸기">🎲</button><button id="en-col" title="옷 색" aria-label="옷 색">👕</button></div><button id="pwaInstallBtn" type="button" style="display:block;margin:12px auto 0;padding:8px 16px;border:0;border-radius:999px;background:transparent;color:#5b7264;font-size:13px;box-shadow:none;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer">📱 앱 설치</button></div></div>
 <div id="places" hidden><h2>어디서 쉴까요?</h2><div id="pgrid"></div><button id="pany">🎲 아무 곳이나</button><button id="pclose" hidden>✕</button><p id="pnote">실제 장소 분위기를 닮게 만들었어요</p></div>
 <div id="first" hidden><h2>어떻게 쉴까요?</h2><div class="acts"><button id="firstSit">🪑 앉기</button><button id="firstWalk">🚶 걷기</button><button id="firstHi">👋 인사</button></div><button class="skip" id="firstSkip">✕</button></div>
 <div id="pad"><i></i><button data-k="ArrowUp">▲</button><i></i><button data-k="ArrowLeft">◀</button><button data-k="ArrowDown">▼</button><button data-k="ArrowRight">▶</button></div>
-<div id="menuP" hidden><button id="bF">🎣 낚시</button><button id="bE">🔥 불멍</button><button id="a15m">🛒 상점</button><button id="a14m">📖 도감</button><button id="bT">📋 기록</button><button id="bM">💬 채팅</button><button id="bC">👕 옷</button><button id="bR">🏃 달리기</button><button id="bL">🏮 초롱</button><button id="bN">🌙 밤/낮</button><button id="bInvite">💌 초대</button><span id="sndSlot"></span><button id="bZi">＋ 크게</button><button id="bZo">－ 작게</button></div>
+<div id="menuP" hidden><button id="a15">🛒 상점</button><button id="a14">📖 도감</button><button id="bT">📋 기록</button><button id="bM">💬 채팅</button><button id="bC">👕 옷</button><button id="bR">🏃 달리기</button><button id="bL">🏮 초롱</button><button id="bN">🌙 밤/낮</button><button id="bInvite">💌 초대</button><span id="sndSlot"></span><button id="bZi">＋ 크게</button><button id="bZo">－ 작게</button></div>
+<button id="fishBtn" hidden>🎣 당기기</button>
 <div id="btns"><button id="bA">🏕 활동</button><button id="bPlace">🗺️ 장소</button><button id="bMenu">☰ 메뉴</button></div>
 <script>window.addEventListener('error',function(e){var n=document.getElementById('en-name');if(n&&!window.__gameReady)n.textContent='불러오기 오류: '+(e.message||'알 수 없음')});</script><script>
 /**
@@ -667,11 +675,11 @@ const fish=()=>{if(fishT>0){if(bite>0){bite=0;fishW=wt0();doCatch()}else say('�
  const inPlace=typeof curPlace!=='undefined'&&curPlace;
  if(inPlace){if(P.position.z>-6)return say(curPlace.id==='jangho'?'항구 물가 가까이로 가요':'강가 가까이로 가요')}
  else if(!near(LK.x,LK.z,LK.r+4))return say('호수 가까이로 가요');
- fishT=1e9;fishW=wt0();bite=0;
+ fishT=1e9;fishW=wt0();bite=0;$('fishBtn').hidden=false;
  if(inPlace){P.rotation.y=Math.PI;face='b'}
  else{P.rotation.y=Math.atan2(LK.x-P.position.x,LK.z-P.position.z);
   const ex=LK.x-P.position.x,ez=LK.z-P.position.z;face=Math.abs(ex)>Math.abs(ez)?(ex>0?"r":"l"):(ez>0?"f":"b")}
- C.position.set(P.position.x+(inPlace?0:3.2),4.2,P.position.z+7.6);say('🎣 입질이 오면 눌러요')};
+ C.position.set(P.position.x+(inPlace?0:3.2),4.2,P.position.z+7.6);say('🎣 입질이 오면 당기기 버튼을 눌러요')};
 const doCatch=()=>{const pool=FISH.filter(f=>!f[3]||st.night),wf=f=>f[2]*(f[1]>=4?1+(st.rod||0)*.7:1);let r=Math.random()*pool.reduce((a,f)=>a+wf(f),0),f=pool[0];for(const x of pool){r-=wf(x);if(r<=0){f=x;break}}
  st.dex=st.dex||{};const first=!st.dex[f[0]];st.dex[f[0]]=(st.dex[f[0]]||0)+1;st.coins+=f[1];gx(f[1]*3+(first?5:0));m.f++;ST().f++;st.fishN=(st.fishN||0)+1;
  say('🐟 '+f[0]+' 잡았어요! 코인 +'+f[1]+(first?' · 📖 도감 새로 등록! (경험치 +5)':''));checkM();save()};
@@ -2284,7 +2292,7 @@ const K={};
 addEventListener('keydown',e=>{K[e.key]=1;const k=e.key.toLowerCase();if(started&&!A&&!fOn){if(k==='f')fish();if(k==='l')lantern();if(k==='c')color();if(k==='n')night()}if(started&&!A&&k==='e')rest();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault()});
 addEventListener('keyup',e=>K[e.key]=0);
 document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.onpointerdown=e=>{e.preventDefault();K[k]=1};['onpointerup','onpointerleave','onpointercancel'].forEach(ev=>b[ev]=()=>K[k]=0)});
-$('bF').onclick=fish;$('bE').onclick=rest;$('bL').onclick=lantern;$('bC').onclick=color;$('bN').onclick=night;
+$('bF').onclick=()=>{$('actp').hidden=true;fish()};$('bE').onclick=()=>{$('actp').hidden=true;rest()};$('fishBtn').onclick=()=>fish();$('bL').onclick=lantern;$('bC').onclick=color;$('bN').onclick=night;
 $('bR').onclick=()=>{run=!run;$('bR').style.background=run?'#ffe08a':''};
 addEventListener('contextmenu',e=>e.preventDefault());
 let zm=1;const setZ=v=>{zm=Math.max(.55,Math.min(1.9,v))};
@@ -2307,7 +2315,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05
  if(mv){const l=Math.hypot(dx,dz),sp=(r2?9:5)*dt;dx/=l;dz/=l;const px0=p.x,pz0=p.z;p.x+=dx*sp;p.z+=dz*sp;const rr=Math.hypot(p.x,p.z);if(rr>58){p.x*=58/rr;p.z*=58/rr}
   for(const c of COL){const cx=p.x-c[0],cz=p.z-c[1],cd=Math.hypot(cx,cz),lim=c[2]+.35;if(cd<lim&&cd>.001){p.x=c[0]+cx/cd*lim;p.z=c[1]+cz/cd*lim}}
   const dl=Math.hypot(p.x-LK.x,p.z-LK.z);if(dl<LK.r){const wasDock=Math.abs(pz0-DOCK.z)<DOCK.w&&px0>DOCK.x1&&px0<DOCK.x2+.4;if(wasDock){p.z=Math.max(DOCK.z-DOCK.w,Math.min(DOCK.z+DOCK.w,p.z));p.x=Math.max(DOCK.x1+.2,p.x)}else{p.x=LK.x+(p.x-LK.x)/dl*LK.r;p.z=LK.z+(p.z-LK.z)/dl*LK.r}}
-  face=Math.abs(dx)>Math.abs(dz)?(dx>0?'r':'l'):(dz>0?'f':'b');P.rotation.y=Math.atan2(dx,dz);if(fishT>0){fishT=0;say('낚시를 취소했어요')}}
+  face=Math.abs(dx)>Math.abs(dz)?(dx>0?'r':'l'):(dz>0?'f':'b');P.rotation.y=Math.atan2(dx,dz);if(fishT>0){fishT=0;$('fishBtn').hidden=true;say('낚시를 취소했어요')}}
  p.y=Math.abs(p.z-DOCK.z)<DOCK.w&&p.x>DOCK.x1&&p.x<DOCK.x2?.31:0;
  const fg=fishT>0;frame=mv?Math.floor(tt*(r2?10:7))%2+1:0;
  animBlockAvatar(pav,!!mv,tt,fg);
@@ -2319,7 +2327,7 @@ function loop(){requestAnimationFrame(loop);const dt=Math.min(clk.getDelta(),.05
  if(fg){const d=curPlace?5.0:Math.max(5.0,Math.hypot(p.x-LK.x,p.z-LK.z)-LK.r+2.5),a=P.rotation.y,ph=tt*1.2%1,xs=face==='l'?-1:1;
   bob.position.set(p.x+Math.sin(a)*d,(bite>0?-.02+Math.sin(tt*30)*.05:.1+Math.sin(tt*2.5)*.025),p.z+Math.cos(a)*d);ring.position.set(bob.position.x,.09,bob.position.z);ring.scale.setScalar(1+ph*2);ring.material.opacity=.6*(1-ph);
   const q=line.geometry.attributes.position;q.setXYZ(0,p.x+Math.sin(a)*2.35,p.y+3.55,p.z+Math.cos(a)*2.35);q.setXYZ(1,bob.position.x,bob.position.y,bob.position.z);q.needsUpdate=true;
-  if(bite>0){bite-=dt;if(bite<=0){bite=0;fishW=wt0();say('아쉽게 놓쳤어요… 다시 지켜봐요')}}else{fishW-=dt;if(fishW<=0){bite=1.6;tone(520,.15,'sine',.2,260);say('🐟 입질이에요! 지금 낚시 버튼!')}}}
+  if(bite>0){bite-=dt;if(bite<=0){bite=0;fishW=wt0();say('아쉽게 놓쳤어요… 다시 지켜봐요')}}else{fishW-=dt;if(fishW<=0){bite=1.6;tone(520,.15,'sine',.2,260);say('🐟 입질이에요! 지금 당기기 버튼!')}}}
  let zn=curPlace?curPlace.name:'넓은 들판';const zoneList=curPlace?(curPlace.zones||[]):ZONES;
  for(const z of zoneList)if(near(z[1],z[2],z[3])){zn=z[0];const zk=(curPlace?curPlace.id+':':'village:')+zn;
   if(started&&!m.z[zk]){m.z[zk]=1;say('📍 '+zn+' 도착!');checkM()}}
@@ -2472,6 +2480,24 @@ window.__placeSky=()=>{if(!curPlace)return;const p=curPlace;
  hemi.intensity=p.hemiI;hemi.color.setHex(p.fog);rim.intensity=.22;
  stars.visible=false;flies.visible=!!p.flies;clouds.forEach(c=>c.visible=p.id==='gangcheon'||p.id==='mogok'||p.id==='jangho');
  window.__placeSkyColors=p.sky};
+
+// v3.6 활동 하나로 통일: 대표 활동 앞, 공통 활동 뒤, 물·장소 전용 활동은 맞는 곳에서만
+const ACT_COMMON=['bE','bF','a3','a4','a8','a9','a2','a13','a6','a12','a18','a5','a1','a16','a7','a17','a10','a11'];
+const layoutActs=p=>{
+ const panel=$('actp'),rep=p?p.acts:[];
+ const suitable=id=>{
+  if(!p||rep.includes(id))return true;
+  if(['bF','a7','a17','a1','a16'].includes(id))return false;
+  return true;
+ };
+ const common=ACT_COMMON.filter(id=>!rep.includes(id)&&suitable(id));
+ $('actHRep').style.display=p?'':'none';
+ $('actHRep').textContent=p?('⭐ '+p.name+' 대표'):'';
+ $('actHCommon').textContent=p?'🌿 함께 즐기기':'🌿 모든 활동';
+ const order=[panel.querySelector('.pt'),$('actHRep'),...rep.map(id=>$(id)),$('actHCommon'),...common.map(id=>$(id)),$('aX')];
+ order.forEach(el=>{if(el)panel.appendChild(el)});
+ ACT_COMMON.forEach(id=>{const el=$(id);if(el)el.style.display=(rep.includes(id)||common.includes(id))?'':'none'});
+};
 const applyPlace=p=>{
  curPlace=p;window.__placeName=p?p.name:null;
  Object.values(placeProps).forEach(g=>g.visible=false);
@@ -2485,12 +2511,7 @@ const applyPlace=p=>{
   (p.zones||[]).forEach(z=>{if(Math.hypot(p.spawn[0]-z[1],p.spawn[1]-z[2])<z[3])m.z[p.id+':'+z[0]]=1})}
  else{treeTint(0xffffff);sun.position.set(14,24,9);window.__placeSkyColors=null;P.position.set(-3,0,10);C.position.set(6.5,7.6,27.8);C.lookAt(-15.5,2.1,-1)}
  dn();
- const acts=p?p.acts:null;
- ['a1','a2','a3','a4','a5','a6','a7','a8','a9','a10','a11','a12','a13','a16','a17','a18','a14','a15'].forEach(id=>{
-  $(id).style.display=(!acts||acts.includes(id))?'':'none'});
- $('bF').style.display=(!acts||acts.includes('bF'))?'':'none';
- $('bE').style.display=(!acts||acts.includes('bE'))?'':'none';
- const pt2=document.querySelector('#actp .pt');if(pt2)pt2.textContent='🏕 활동';
+ layoutActs(p);
  if(p)showBanner(p.emoji+' '+p.name);
 };
 const enterPlace=p=>{
