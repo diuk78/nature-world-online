@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>쉼온라인 v4.2</title>
+<title>쉼온라인 v4.3</title>
 <meta name="theme-color" content="#1d4d3a">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
@@ -132,6 +132,23 @@ body.shot #miniPanel,body.shot #resetBtn{display:none!important}
 #questPanel #questClose{background:rgba(255,255,255,.16)}
 body.shot #talkBtn,body.shot #questPanel{display:none!important}
 @media (max-height:700px){#miniPanel{bottom:108px}#questPanel{bottom:108px}#talkBtn{top:132px}}
+
+/* ===== 나만의 캠핑장 꾸미기 ===== */
+#campBtn{position:fixed;left:12px;top:188px;z-index:11;display:none;padding:11px 15px;border-radius:999px;border:1px solid #ffd28a;background:rgba(232,132,60,.94);color:#fff;font-size:13px;font-weight:900;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#campPanel{position:fixed;left:12px;bottom:14px;width:min(292px,calc(100vw - 88px));max-height:42vh;overflow:auto;z-index:15;display:none;background:rgba(7,34,44,.94);border:1px solid rgba(255,255,255,.36);border-radius:20px;padding:12px;box-shadow:0 14px 38px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+#campPanel h3{margin:0 0 4px;font-size:16px}
+#campPanel p{margin:0 0 7px;font-size:11px;line-height:1.45;opacity:.9}
+.campGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.campGrid button,.campActions button{border:1px solid rgba(255,255,255,.34);background:rgba(255,255,255,.14);color:#fff;border-radius:13px;padding:6px 4px;font-size:11px;font-weight:800;cursor:pointer}
+.campGrid button:disabled{opacity:.42}
+.campGrid span{display:block;font-size:10px;opacity:.85;margin-top:2px}
+.campActions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.campActions button{background:rgba(232,132,60,.92)}
+.campActions button:disabled{background:#5b6b70;opacity:.65}
+#campSelected{margin-top:9px;font-size:12px;font-weight:800;color:#ffd28a}
+body.shot #campBtn,body.shot #campPanel{display:none!important}
+body.camp-decorate #toast{bottom:auto;top:150px}
+@media (max-height:700px){#campPanel{max-height:54vh;padding:10px}.campGrid button{padding:7px 4px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="pill">🌿 밤호수 마을 · 친구 3명 함께</div><div id="qualityBadge">품질 자동 · 높음</div>
@@ -3462,7 +3479,372 @@ document.addEventListener('click',e=>{
  if(e.target.id==='actBtn')dynTrigger(75,.65);
 },true);
 
-// ===== v4.2 공개 서버 연결: 방 분리(마을당 30명·전체 240명) 서버에 입장·위치 공유 =====
+
+// ===== 나만의 캠핑장 꾸미기 1~3단계: 별도 장소·기본 텐트·가구 배치/이동/돌리기/저장·상점 연결 =====
+const CAMP_PLACE=9;
+places.push(['나만의 캠핑장',0x17384a,0x173344,'🏕️ 나만의 캠핑장 · 꾸미기','기본 텐트와 모닥불이 있는 내 캠핑장',[0,1,8,9,5,11,2,10,6,7]]);
+placeTime.push([1.02,0xffe0b8,.88,0xffb877,.68]);
+zoneNames.push(['캠핑장 중심','서쪽 텐트 자리','동쪽 쉼터','북쪽 숲 전망','남쪽 입구']);
+obstaclesByPlace.push([]);
+landmarkGroups.push((()=>{const g=new THREE.Group();g.visible=false;scene.add(g);return g;})());
+wideGroups.push((()=>{const g=new THREE.Group();g.visible=false;scene.add(g);return g;})());
+upgradeGroups[CAMP_PLACE]=(()=>{const g=new THREE.Group();g.visible=false;scene.add(g);return g;})();
+window.__placeMapColors.push('rgba(48,96,58,.94)');
+window.__placeMapWater.push('rgba(48,96,58,.35)');
+if(!collectibles.some(c=>c[0]==='camp'))collectibles.push(['camp','🏕️','나만의 캠핑장','나만의 캠핑장에 가서 꾸미기']);
+const _campOrigWater=isWaterAt;
+isWaterAt=function(x,z,pi){pi=(pi===undefined?placeIdx:pi);return pi===CAMP_PLACE?false:_campOrigWater(x,z,pi);};
+
+for(let i=shopItems.length-1;i>=0;i--)if(['lampItem','benchItem','potItem'].includes(shopItems[i][0]))shopItems.splice(i,1);
+const campCatalog=[
+ ['bench','🪑','통나무 벤치',35,.95,'모닥불 앞에 놓기 좋아요'],
+ ['lamp','🏮','캠핑 램프',25,.45,'밤 캠핑장을 밝혀요'],
+ ['pot','🌸','꽃 화분',20,.48,'입구를 화사하게 해요'],
+ ['table','🍽️','캠핑 테이블',45,.95,'커피와 간식을 올려요'],
+ ['hammock','🌙','해먹',70,1.35,'바람 맞으며 쉬어요'],
+ ['firepit','🔥','작은 화덕',60,.85,'따뜻한 불빛을 더해요'],
+ ['swing','🎠','그네 의자',90,1.15,'살랑살랑 흔들려요'],
+ ['catHouse','🐱','고양이 집',55,.75,'고양이가 쉴 자리예요'],
+ ['tentDeco','⛺','작은 텐트',80,1.15,'친구가 쉬는 텐트예요']];
+const campKind=Object.fromEntries(campCatalog.map(c=>[c[0],{icon:c[1],name:c[2],price:c[3],radius:c[4],desc:c[5]}]));
+if(!state.camp||typeof state.camp!=='object')state.camp={};
+state.camp.owned=Object.assign({bench:1,lamp:1,pot:1,table:0,hammock:0,firepit:0,swing:0,catHouse:0,tentDeco:0},state.camp.owned||{});
+if(!Array.isArray(state.camp.placed))state.camp.placed=[
+ {id:'camp-start-bench',kind:'bench',x:3.5,z:1.5,rot:-.9},
+ {id:'camp-start-lamp',kind:'lamp',x:-1.9,z:2.0,rot:0},
+ {id:'camp-start-pot',kind:'pot',x:5.3,z:4.7,rot:0}];
+state.camp.nextId=state.camp.nextId||1;
+saveState();
+
+const campGroup=decorGroup(CAMP_PLACE);
+const campAnim={flames:[],bulbs:[],light:null};
+const campFixedObstacles=[[-4.2,-2.4,1.95],[0,.8,1.18],[-7.2,-4.2,.72],[7.2,-4.2,.72],[-7.4,5.8,.72],[7.4,5.8,.72],[6.4,8.8,.55]];
+(function buildCampsite(){
+ const g=campGroup;
+ disc(g,0,1,26,20,0x315c40,.012);
+ disc(g,0,2.5,9.2,8.1,0x4e7d52,.026);
+ disc(g,-4.2,-2.2,3.1,2.35,0xc9a876,.038); // 텐트 데크
+ disc(g,0,.8,2.15,1.75,0x8a7a62,.040); // 모닥불 자리
+ [[0,9.2],[0,7.4],[0,5.6],[0,3.9],[-2.2,2.6],[2.2,2.6]].forEach(p=>disc(g,p[0],p[1],1.25,.92,0xcbb489,.044));
+ // 울타리: 남쪽 입구만 열어 둔다
+ fenceRow(g,-8.6,-5.2,8.6,-5.2);fenceRow(g,-8.6,-5.2,-8.6,10.2);fenceRow(g,8.6,-5.2,8.6,10.2);
+ fenceRow(g,-8.6,10.2,-1.5,10.2);fenceRow(g,1.5,10.2,8.6,10.2);
+ // 기본 텐트: 둥근 지붕·빛나는 입구·깃발·러그
+ const tentG=new THREE.Group();tentG.position.set(-4.2,0,-2.4);tentG.rotation.y=.48;g.add(tentG);
+ const tentBody=mesh(new THREE.CylinderGeometry(1.42,1.42,2.65,3,1),mat(0xe8843c),0,1.02,0);
+ tentBody.rotation.x=Math.PI/2;tentBody.rotation.y=Math.PI;tentBody.scale.set(1.08,1,.92);tentG.add(tentBody);
+ const tentDoor=mesh(new THREE.CylinderGeometry(.72,.72,.16,3,1),new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffaa3d,emissiveIntensity:1.55}),0,.72,1.34);
+ tentDoor.rotation.x=Math.PI/2;tentDoor.rotation.y=Math.PI;tentG.add(tentDoor);
+ tentG.add(tube([[0,2.18,-1.35],[0,2.30,0],[0,2.18,1.35]],.055,mat(0x8a4b32)));
+ tentG.add(cap(.035,.85,mat(0x6e4525),0,2.55,-.15));
+ const flag=sph(1,mat(0x2f8a9a),.34,3.18,-.15,.38,.20,.05);tentG.add(flag);campAnim.bulbs.push(flag);
+ disc(tentG,0,1.65,1.25,.72,0xe84c7a,.055);
+ // 모닥불: 돌·장작·불꽃·빛
+ for(let i=0;i<9;i++){const a=i/9*Math.PI*2;g.add(sph(.30,mat(0x71808a,1),Math.cos(a)*1.02,.22,.8+Math.sin(a)*.86,1,.72,.86));}
+ [-.55,0,.55].forEach((a,i)=>{const log=cap(.13,.62,mat(0x6e4525),Math.cos(a)*.28,.28,.8+Math.sin(a)*.24);log.rotation.z=Math.PI/2.25;log.rotation.y=a;g.add(log);});
+ [[0,.72,.8,.48,0xff6a1f],[.16,.94,.72,.34,0xff9a2f],[-.13,1.10,.86,.23,0xffd76a]].forEach((p,i)=>{
+  const f=sph(p[3],new THREE.MeshStandardMaterial({color:p[4],emissive:p[4],emissiveIntensity:2.1,transparent:true,opacity:.92}),p[0],p[1],p[2],.72,1.55,.72);
+  f.userData.ph=i*1.7;g.add(f);campAnim.flames.push(f);});
+ campAnim.light=new THREE.PointLight(0xff9a4d,1.05,10,1.6);campAnim.light.position.set(0,1.7,.8);campAnim.light.visible=false;g.add(campAnim.light);
+ // 전구 줄
+ [[-6.8,3.8],[6.8,3.8],[-6.8,-3.8],[6.8,-3.8]].forEach(p=>g.add(cap(.055,1.55,mat(0x6e4525),p[0],1.55,p[1])));
+ [[-6.8,3.8,0,1.0],[0,1.0,6.8,3.8],[-6.8,-3.8,0,-1.2],[0,-1.2,6.8,-3.8]].forEach(seg=>{
+  g.add(tube([[seg[0],3.05,seg[1]],[(seg[0]+seg[2])/2,2.55,(seg[1]+seg[3])/2],[seg[2],3.05,seg[3]]],.018,mat(0x4c3a28)));
+  for(let i=1;i<7;i++){const u=i/7,x=seg[0]+(seg[2]-seg[0])*u,z=seg[1]+(seg[3]-seg[1])*u;
+   const y=3.05-Math.sin(u*Math.PI)*.48;
+   const b=sph(.11,new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffaa3d,emissiveIntensity:2.0}),x,y-.13,z);
+   b.userData.ph=i*.8+seg[0];g.add(b);campAnim.bulbs.push(b);}});
+ // 숲·꽃·표지판·상자
+ [[-7.2,-4.2],[7.2,-4.2],[-7.4,5.8],[7.4,5.8],[-10.5,1.5],[10.5,1.5],[-10.8,8.8],[10.8,8.8]].forEach((p,i)=>{
+  if(i%2)roundTree(CAMP_PLACE,g,p[0],p[1],.88,i%3?0x3f8a52:0xe8a8b8);else pineAt(CAMP_PLACE,g,p[0],p[1],.88,0x2e6b46);});
+ flowerPatch(g,-6.9,8.6,[0xf2a7a0,0xffd28a,0xffffff],28);
+ flowerPatch(g,6.9,-4.5,[0xb8a8e0,0xffffff,0xf2a7a0],24);
+ flowerPatch(g,5.8,7.8,[0xffd28a,0xf2a7a0,0xa8d8c8],22);
+ smallSign(g,2.0,9.3,0xe8843c);crate(CAMP_PLACE,g,6.4,8.8,0x9a6a42,.3);
+ wideLantern(g,-2.0,8.9);wideLantern(g,2.0,6.4);
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+})();
+
+const campFurnGroup=new THREE.Group();campFurnGroup.visible=false;scene.add(campFurnGroup);
+const campRing=torus(1,.045,new THREE.MeshStandardMaterial({color:0xffd28a,emissive:0xffaa3d,emissiveIntensity:1.8}),0,.07,0);
+campRing.rotation.x=Math.PI/2;campRing.visible=false;scene.add(campRing);
+let campDecorate=false,campSelectedId=null,campDrag=null;
+function makeCampFurniture(kind){
+ const g=new THREE.Group();
+ if(kind==='bench'){g.add(sph(1,mat(0x9a6a42),0,.48,0,1.15,.16,.42));
+  g.add(sph(1,mat(0xb07a4e),0,.76,-.34,1.12,.28,.14));
+  [-.75,.75].forEach(dx=>g.add(cap(.09,.32,mat(0x6e4525),dx,.22,0)));}
+ else if(kind==='lamp'){g.add(cap(.05,.58,mat(0x6e4525),0,.62,0));
+  g.add(sph(.23,new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffaa3d,emissiveIntensity:2.0}),0,1.34,0));
+  g.add(mesh(new THREE.ConeGeometry(.38,.32,20),mat(0x8a3b2a),0,1.66,0));}
+ else if(kind==='pot'){g.add(mesh(new THREE.CylinderGeometry(.36,.27,.48,20),mat(0xb5501f),0,.24,0));
+  g.add(sph(.36,mat(0x4e8a52),0,.65,0,1,.82,1));
+  for(let i=0;i<7;i++)g.add(sph(.11,mat([0xf2a7a0,0xffd28a,0xffffff][i%3]),Math.cos(i*2.1)*.30,.88+((i*29)%10)/42,Math.sin(i*2.1)*.30));}
+ else if(kind==='table'){g.add(sph(1,mat(0xf3e4c8),0,.76,0,.92,.11,.72));
+  [[-.62,-.42],[.62,-.42],[-.62,.42],[.62,.42]].forEach(p=>g.add(cap(.055,.58,mat(0x6e4525),p[0],.38,p[1])));
+  g.add(sph(.18,mat(0xe84c7a),-.28,.94,0));g.add(sph(.15,mat(0x54b8c8),.30,.92,.12));
+  [[-1.05,0],[1.05,0]].forEach(p=>g.add(sph(.34,mat(0x2f8a9a),p[0],.42,p[1],1,.55,1)));}
+ else if(kind==='hammock'){[-1.45,1.45].forEach(x=>{g.add(cap(.11,1.15,mat(0x6a4528),x,1.05,0));
+   g.add(sph(.62,mat(0x3f8a52),x,2.25,0,1,1.05,1));});
+  const cloth=sph(1,new THREE.MeshStandardMaterial({color:0xe8a8b8,roughness:1,side:THREE.DoubleSide}),0,.92,0,1.35,.28,.58);g.add(cloth);
+  g.add(sph(.30,mat(0xfff4dc),-.82,1.10,0,1,.5,.75));}
+ else if(kind==='firepit'){for(let i=0;i<8;i++){const a=i/8*Math.PI*2;g.add(sph(.24,mat(0x71808a,1),Math.cos(a)*.68,.18,Math.sin(a)*.60,1,.7,.86));}
+  [-.5,.45].forEach(a=>{const log=cap(.10,.48,mat(0x6e4525),0,.24,0);log.rotation.z=Math.PI/2.2;log.rotation.y=a;g.add(log);});
+  const f=sph(.38,new THREE.MeshStandardMaterial({color:0xff8a35,emissive:0xff7a2f,emissiveIntensity:2.1,transparent:true,opacity:.92}),0,.68,0,.72,1.5,.72);
+  f.userData.ph=Math.random()*6;g.add(f);campAnim.flames.push(f);}
+ else if(kind==='swing'){[-1,1].forEach(x=>{const p=cap(.07,1.45,mat(0x6e4525),x,1.35,0);g.add(p);});
+  const top=cap(.06,1.0,mat(0x8a5a34),0,2.72,0);top.rotation.z=Math.PI/2;g.add(top);
+  [-.62,.62].forEach(x=>g.add(tube([[x,2.68,0],[x,.92,0]],.022,mat(0xfff4dc))));
+  g.add(sph(1,mat(0x9a6a42),0,.82,0,.82,.13,.42));
+  g.add(sph(1,mat(0xe8b84b),0,1.18,-.34,.80,.36,.13));}
+ else if(kind==='catHouse'){g.add(sph(.72,mat(0xf2c4ce),0,.62,0,1,.92,.92));
+  g.add(sph(.34,mat(0x4c3a42),0,.52,.60,.82,1,.28));
+  [-.38,.38].forEach(x=>{const ear=mesh(new THREE.ConeGeometry(.20,.38,16),mat(0xf2c4ce),x,1.28,0);g.add(ear);});
+  g.add(sph(.16,mat(0xfff4dc),0,.18,.72,1.25,.35,.55));}
+ else{[-1,1].forEach(sd=>{const roof=sph(1,mat(0x2f8a9a),sd*.50,.82,0,.78,1.05,.92);roof.rotation.z=sd*.62;g.add(roof);});
+  g.add(sph(.42,new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffaa3d,emissiveIntensity:1.5}),0,.62,.66,1,1.15,.25));}
+ g.traverse(o=>{if(o.isMesh)o.castShadow=true;});
+ return g;
+}
+function campPlacedCount(kind){return state.camp.placed.filter(f=>f.kind===kind).length;}
+function campAvailable(kind){return Math.max(0,(state.camp.owned[kind]||0)-campPlacedCount(kind));}
+function campValidPos(kind,x,z,ignoreId=null){
+ const r=campKind[kind].radius;
+ if(x<-7.7||x>7.7||z<-4.5||z>9.5)return false;
+ if(z>6.7&&Math.abs(x)<1.35)return false; // 입구 길 비우기
+ for(const o of campFixedObstacles)if(Math.hypot(x-o[0],z-o[1])<r+o[2]-.12)return false;
+ for(const f of state.camp.placed){if(f.id===ignoreId)continue;
+  if(Math.hypot(x-f.x,z-f.z)<r+campKind[f.kind].radius-.10)return false;}
+ return true;
+}
+function rebuildCampObstacles(){
+ obstaclesByPlace[CAMP_PLACE]=campFixedObstacles.map(o=>[...o])
+  .concat(state.camp.placed.map(f=>[f.x,f.z,campKind[f.kind].radius*.82]));
+}
+function buildCampFurniture(){
+ while(campFurnGroup.children.length)campFurnGroup.remove(campFurnGroup.children[0]);
+ state.camp.placed.forEach(f=>{
+  if(!campKind[f.kind])return;
+  const g=makeCampFurniture(f.kind);g.position.set(f.x,0,f.z);g.rotation.y=f.rot||0;
+  g.userData.campId=f.id;g.userData.kind=f.kind;
+  g.traverse(o=>o.userData.campId=f.id);
+  campFurnGroup.add(g);});
+ rebuildCampObstacles();updateCampRing();
+}
+function campSelected(){return state.camp.placed.find(f=>f.id===campSelectedId)||null;}
+function updateCampRing(){
+ const f=campSelected();
+ campRing.visible=!!(campDecorate&&f&&placeIdx===CAMP_PLACE&&mode==='village');
+ if(f){campRing.position.set(f.x,.07,f.z);const r=campKind[f.kind].radius+.22;campRing.scale.set(r,r,1);}
+}
+function saveCamp(msg){saveState();buildCampFurniture();refreshCampPanel();if(msg)toast(msg);}
+function selectCamp(id){campSelectedId=id;updateCampRing();refreshCampPanel();}
+function placeCampFurniture(kind){
+ if(placeIdx!==CAMP_PLACE){toast('🏕️ 나만의 캠핑장에서만 놓을 수 있어요');return;}
+ if(campAvailable(kind)<=0){toast('🛍️ 상점에서 먼저 사주세요 · '+campKind[kind].name);return;}
+ const baseX=heroPos.x+Math.sin(rot)*2.1,baseZ=heroPos.z+Math.cos(rot)*2.1;
+ let pos=null;
+ outer:for(let ring=0;ring<7;ring++)for(let i=0;i<12;i++){
+  const a=i/12*Math.PI*2,x=baseX+Math.cos(a)*ring*.75,z=baseZ+Math.sin(a)*ring*.75;
+  if(campValidPos(kind,x,z)){pos=[x,z];break outer;}}
+ if(!pos){toast('🌿 놓을 자리가 없어요 · 조금 옮겨서 다시 눌러주세요');return;}
+ const item={id:'camp-'+Date.now()+'-'+(state.camp.nextId++),kind,x:+pos[0].toFixed(2),z:+pos[1].toFixed(2),rot:+rot.toFixed(2)};
+ state.camp.placed.push(item);campSelectedId=item.id;
+ unlock('camp','나만의 캠핑장');unlock('decor','내 가구');
+ addRecord('캠핑장 가구 배치 · '+campKind[kind].name);
+ saveCamp('🪑 '+campKind[kind].name+' 놓았어요 · 끌어 옮길 수 있어요');chime();
+}
+function rotateCampSelected(dir){
+ const f=campSelected();if(!f)return;
+ f.rot=+(((f.rot||0)+dir*Math.PI/4)%(Math.PI*2)).toFixed(3);
+ saveCamp('🔄 '+campKind[f.kind].name+' 방향을 바꿨어요');chime();
+}
+function removeCampSelected(){
+ const f=campSelected();if(!f)return;
+ state.camp.placed=state.camp.placed.filter(x=>x.id!==f.id);campSelectedId=null;
+ addRecord('캠핑장 가구 치우기 · '+campKind[f.kind].name);
+ saveCamp('🧹 '+campKind[f.kind].name+' 치웠어요 · 보관함에 돌아갔어요');chime();
+}
+function buyCampFurniture(kind){
+ const info=campKind[kind];if(!info)return false;
+ if(state.coins<info.price){toast('🪙 코인이 부족해요 · 활동·퀘스트로 모아보세요');return false;}
+ state.coins-=info.price;state.camp.owned[kind]=(state.camp.owned[kind]||0)+1;saveState();
+ unlock('shop','캠핑 소품');unlock('camp','나만의 캠핑장');
+ addRecord('상점 구매 · 캠핑장 '+info.name+' · 🪙 '+info.price);
+ toast(info.icon+' '+info.name+' 샀어요 · 캠핑장에서 놓아보세요');chime();return true;
+}
+
+const campBtn=document.createElement('button');campBtn.id='campBtn';campBtn.textContent='🏕️ 캠핑장 꾸미기';document.body.appendChild(campBtn);
+const campPanel=document.createElement('div');campPanel.id='campPanel';document.body.appendChild(campPanel);
+function refreshCampPanel(){
+ if(!campDecorate){campPanel.style.display='none';return;}
+ campPanel.style.display='block';
+ const f=campSelected();
+ campPanel.innerHTML='<h3>🏕️ 나만의 캠핑장 꾸미기</h3>'
+  +'<p>가구 눌러 놓고, 끌어 옮기고, 빈 땅 눌러 이동해요. 자동 저장돼요.</p>'
+  +'<div class="campGrid">'+campCatalog.map(c=>{
+    const avail=campAvailable(c[0]),owned=state.camp.owned[c[0]]||0;
+    return '<button data-camp-kind="'+c[0]+'" '+(avail<=0?'disabled':'')+'>'+c[1]+' '+c[2]
+     +'<span>남은 '+avail+' · 보유 '+owned+'</span></button>';}).join('')+'</div>'
+  +'<div id="campSelected">'+(f?'선택: '+campKind[f.kind].icon+' '+campKind[f.kind].name:'선택한 가구가 없어요')+'</div>'
+  +'<div class="campActions">'
+  +'<button data-camp-act="left" '+(f?'':'disabled')+'>↺ 돌리기</button>'
+  +'<button data-camp-act="right" '+(f?'':'disabled')+'>↻ 돌리기</button>'
+  +'<button data-camp-act="remove" '+(f?'':'disabled')+'>🧹 치우기</button>'
+  +'<button data-camp-act="shop">🛍️ 상점</button>'
+  +'</div>';
+ campPanel.querySelectorAll('[data-camp-kind]').forEach(b=>b.onclick=()=>placeCampFurniture(b.dataset.campKind));
+ campPanel.querySelectorAll('[data-camp-act]').forEach(b=>b.onclick=()=>{
+  const a=b.dataset.campAct;
+  if(a==='left')rotateCampSelected(-1);
+  else if(a==='right')rotateCampSelected(1);
+  else if(a==='remove')removeCampSelected();
+  else if(a==='shop'){setCampDecorate(false);openSheet('shop');}
+  else if(a==='done')setCampDecorate(false);});
+ updateCampRing();
+}
+function setCampDecorate(on){
+ campDecorate=!!on&&placeIdx===CAMP_PLACE&&mode==='village';document.body.classList.toggle('camp-decorate',campDecorate);
+ campBtn.textContent=campDecorate?'✓ 꾸미기 끝내기':'🏕️ 캠핑장 꾸미기';
+ if(campDecorate){
+  $('pad').style.display='none';$('chatbar').style.display='none';
+  caption('🏕️ 가구를 놓고 끌어 옮겨보세요 · 자동으로 저장돼요');
+  if(!campSelected()&&state.camp.placed.length)campSelectedId=state.camp.placed[0].id;
+ }else if(mode==='village'){
+  $('pad').style.display='block';$('chatbar').style.display='flex';
+  caption('🏕️ 나만의 캠핑장 · 기본 텐트와 모닥불이 있어요');
+ }
+ refreshCampPanel();updateCampRing();
+}
+campBtn.onclick=()=>setCampDecorate(!campDecorate);
+buildCampFurniture();
+
+// 가구 선택·끌어 이동·빈 땅 눌러 이동
+const campRay=new THREE.Raycaster(),campGroundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+let campTap=null,campInvalidToastT=0;
+function campPointerGround(e){
+ const ndc=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
+ campRay.setFromCamera(ndc,camera);
+ const p=new THREE.Vector3();
+ return campRay.ray.intersectPlane(campGroundPlane,p)?p:null;
+}
+function campHitFurniture(e){
+ const ndc=new THREE.Vector2((e.clientX/innerWidth)*2-1,-(e.clientY/innerHeight)*2+1);
+ campRay.setFromCamera(ndc,camera);
+ const hits=campRay.intersectObjects(campFurnGroup.children,true);
+ for(const h of hits){let o=h.object;while(o&&!o.userData.campId)o=o.parent;
+  if(o&&o.userData.campId)return o.userData.campId;}
+ return null;
+}
+canvas.addEventListener('pointerdown',e=>{
+ if(!campDecorate||placeIdx!==CAMP_PLACE||mode!=='village')return;
+ const id=campHitFurniture(e),ground=campPointerGround(e);
+ campTap={x:e.clientX,y:e.clientY,t:performance.now(),id};
+ if(id){selectCamp(id);const f=campSelected();
+  if(f&&ground){campDrag={id,dx:f.x-ground.x,dz:f.z-ground.z,moved:false};dragging=false;}
+ }
+});
+addEventListener('pointermove',e=>{
+ if(!campDrag)return;
+ const ground=campPointerGround(e),f=state.camp.placed.find(x=>x.id===campDrag.id);
+ if(!ground||!f)return;
+ const x=Math.max(-7.7,Math.min(7.7,ground.x+campDrag.dx));
+ const z=Math.max(-4.5,Math.min(9.5,ground.z+campDrag.dz));
+ if(campValidPos(f.kind,x,z,f.id)){
+  f.x=+x.toFixed(2);f.z=+z.toFixed(2);campDrag.moved=true;
+  const meshObj=campFurnGroup.children.find(g=>g.userData.campId===f.id);
+  if(meshObj)meshObj.position.set(f.x,0,f.z);
+  updateCampRing();
+ }else if(performance.now()-campInvalidToastT>1800){
+  campInvalidToastT=performance.now();toast('🌿 그 자리에는 놓을 수 없어요 · 입구 길과 겹침을 피해주세요');}
+});
+addEventListener('pointerup',e=>{
+ if(campDrag){
+  const moved=campDrag.moved;campDrag=null;
+  if(moved){saveCamp('💾 가구 위치를 저장했어요');chime();}
+  campTap=null;return;
+ }
+ if(!campDecorate||!campTap||campTap.id)return;
+ const quick=performance.now()-campTap.t<450&&Math.hypot(e.clientX-campTap.x,e.clientY-campTap.y)<12;
+ campTap=null;
+ if(!quick||e.target!==canvas)return;
+ const f=campSelected(),ground=campPointerGround(e);
+ if(!f||!ground)return;
+ if(campValidPos(f.kind,ground.x,ground.z,f.id)){
+  f.x=+ground.x.toFixed(2);f.z=+ground.z.toFixed(2);
+  saveCamp('💾 '+campKind[f.kind].name+' 옮기고 저장했어요');chime();
+ }else toast('🌿 그 자리에는 놓을 수 없어요 · 입구 길과 겹침을 피해주세요');
+});
+
+// 상점·메뉴 연결 + 장소 이동 연결
+const _campPrevOpenSheet=openSheet;
+openSheet=function(kind){
+ if(kind!=='shop')setCampDecorate(false);
+ _campPrevOpenSheet(kind);
+ if(kind==='menu'){
+  const extra=document.createElement('div');extra.className='list';
+  extra.innerHTML='<button data-camp-go="1">🏕️ 나만의 캠핑장 꾸미기</button>';
+  $('sheetBody').appendChild(extra);
+  extra.querySelector('[data-camp-go]').onclick=()=>{
+   closeSheet();
+   if(placeIdx!==CAMP_PLACE)setPlace(CAMP_PLACE);
+   setCampDecorate(true);};
+ }
+ if(kind==='shop'){
+  const sec=document.createElement('div');
+  sec.innerHTML='<h3 style="margin:16px 0 4px">🏕️ 캠핑장 가구</h3>'
+   +'<p class="muted">사면 나만의 캠핑장 보관함에 들어가요. 여러 개 살 수 있어요.</p>'
+   +campCatalog.map(c=>{
+     const owned=state.camp.owned[c[0]]||0,avail=campAvailable(c[0]);
+     return '<div class="cardrow"><div class="ic">'+c[1]+'</div><div class="tx"><b>'+c[2]+'</b>'
+      +'<small>'+c[5]+'<br>보유 '+owned+' · 남은 '+avail+'<br>🪙 '+c[3]+'</small></div>'
+      +'<button data-camp-buy="'+c[0]+'" '+(state.coins<c[3]?'disabled':'')+'>'
+      +(state.coins<c[3]?'코인 부족':'구매')+'</button></div>';}).join('');
+  $('sheetBody').appendChild(sec);
+  sec.querySelectorAll('[data-camp-buy]').forEach(b=>b.onclick=()=>{
+   if(buyCampFurniture(b.dataset.campBuy))openSheet('shop');});
+ }
+};
+const _campPrevSetPlace=setPlace;
+setPlace=function(i,announce=true){
+ setCampDecorate(false);
+ _campPrevSetPlace(i,announce);
+ if(i===CAMP_PLACE){
+  heroPos.set(1.9,0,8.7);heroVel.x=0;heroVel.z=0;targetRot=Math.PI-.22;rot=Math.PI-.22;camOrbit=0;zoomDist=1.22;window.__camSnap=true;
+  currentZone=zoneAt(heroPos.x,heroPos.z);$('zoneBadge').textContent='📍 '+currentZone;
+  caption('🏕️ 나만의 캠핑장 · 꾸미기 버튼으로 가구를 놓아보세요');
+  unlock('camp','나만의 캠핑장');
+ }
+ syncCampVisibility();
+};
+function syncCampVisibility(){
+ const inCamp=placeIdx===CAMP_PLACE&&mode==='village';
+ campBtn.style.display=inCamp&&$('sheet').style.display!=='block'?'block':'none';
+ campFurnGroup.visible=inCamp;
+ if(campAnim.light)campAnim.light.visible=inCamp;
+ if(!inCamp&&campDecorate)setCampDecorate(false);
+ updateCampRing();
+}
+function campLoop(now){
+ requestAnimationFrame(campLoop);
+ const t=now/1000;
+ syncCampVisibility();
+ campAnim.flames.forEach((f,i)=>{
+  const k=1+Math.sin(t*7+f.userData.ph)*.16+Math.sin(t*11+i)*.06;
+  f.scale.set(.72*k,1.55*(2-k)*.72,.72*k);});
+ campAnim.bulbs.forEach((b,i)=>{if(b.material&&b.material.emissiveIntensity!==undefined)
+  b.material.emissiveIntensity=1.75+Math.sin(t*3.2+(b.userData.ph||i))*.35;});
+ if(campAnim.light)campAnim.light.intensity=1.0+Math.sin(t*8.5)*.16;
+}
+requestAnimationFrame(campLoop);
+window.__campState=()=>({place:places[placeIdx][0],placeIdx,decorate:campDecorate,
+ owned:{...state.camp.owned},placed:state.camp.placed.map(f=>({...f})),
+ selected:campSelectedId,coins:state.coins,panel:$('campPanel').style.display,
+ btn:$('campBtn').style.display,furnVisible:campFurnGroup.visible,
+ valid:(kind,x,z)=>campValidPos(kind,x,z),available:Object.fromEntries(campCatalog.map(c=>[c[0],campAvailable(c[0])]))});
+
+
+// ===== v4.3 공개 서버 연결: 방 분리(마을당 30명·전체 240명) 서버에 입장·위치 공유 =====
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
  let ws=null,myId=null,online=0,tries=0;
