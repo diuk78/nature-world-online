@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>쉼온라인 v4.1</title>
+<title>쉼온라인 v4.2</title>
 <meta name="theme-color" content="#1d4d3a">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
@@ -95,7 +95,7 @@ input,textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:d
 #resetBtn.pulse{background:#e8843c;border-color:#ffd28a;animation:resetPulse .7s ease-in-out infinite alternate}
 @keyframes resetPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
 #actBtn{left:calc(50% - 30px);bottom:42px;padding:14px 28px;font-size:16px;z-index:10}
-#actProgress{bottom:272px;width:min(300px,76vw)}
+#actProgress{bottom:236px;width:min(270px,72vw)}
 #toast{bottom:322px;max-width:92vw;white-space:normal;text-align:center;line-height:1.35}
 #miniPanel{position:fixed;left:12px;bottom:104px;width:min(332px,calc(100vw - 86px));z-index:9;display:none;background:rgba(7,34,44,.90);border:1px solid rgba(255,255,255,.34);border-radius:20px;padding:12px 14px 13px;box-shadow:0 12px 34px rgba(0,0,0,.42);backdrop-filter:blur(8px);text-align:center}
 #miniTitle{font-size:16px;font-weight:900}
@@ -109,6 +109,29 @@ input,textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:d
 #miniChoices button:active{background:#e8843c}
 body.shot #miniPanel,body.shot #resetBtn{display:none!important}
 @media (max-height:700px){#miniPanel{bottom:96px;padding:9px 12px}#miniDesc{font-size:12px}#actBtn{bottom:36px;padding:12px 24px}#chatbar{bottom:124px}}
+
+/* ===== 2026-12-28 업그레이드: 작은 미니게임 패널·주민 대화·겹침 방지 ===== */
+#miniPanel{left:10px;bottom:104px;width:min(232px,calc(100vw - 150px));padding:7px 10px 8px;border-radius:16px;background:rgba(7,34,44,.78)}
+#miniTitle{font-size:14px}
+#miniGoal{font-size:10.5px;line-height:1.35;color:#ffd28a;font-weight:700;margin-top:2px}
+#miniDesc{font-size:12px;min-height:16px;margin-top:3px}
+#miniMeta{font-size:11px;margin-top:3px}
+#miniTrack{height:14px;margin:7px 2px 1px}
+#miniChoices{gap:6px;margin-top:7px}
+#miniChoices button{padding:8px 10px;font-size:13px}
+#actBtn{bottom:34px;padding:12px 24px;font-size:15px}
+#caption{right:96px;font-size:12px;padding:5px 8px}
+#minimap{width:76px;height:76px}
+#zoneBadge{top:126px;width:76px}
+#chatbar{bottom:124px;right:70px}
+#talkBtn{position:fixed;left:12px;top:140px;z-index:9;display:none;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.42);background:rgba(232,132,60,.92);color:#fff;font-size:13px;font-weight:800;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+#questPanel{position:fixed;left:10px;bottom:118px;width:min(280px,calc(100vw - 140px));z-index:12;display:none;background:rgba(7,34,44,.92);border:1px solid rgba(255,255,255,.34);border-radius:18px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.42);backdrop-filter:blur(8px)}
+#questPanel .qname{font-weight:900;font-size:15px}
+#questPanel p{font-size:13px;line-height:1.5;margin:7px 0}
+#questPanel button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:999px;border:0;background:#e8843c;color:#fff;font-weight:800;cursor:pointer}
+#questPanel #questClose{background:rgba(255,255,255,.16)}
+body.shot #talkBtn,body.shot #questPanel{display:none!important}
+@media (max-height:700px){#miniPanel{bottom:108px}#questPanel{bottom:108px}#talkBtn{top:132px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="pill">🌿 밤호수 마을 · 친구 3명 함께</div><div id="qualityBadge">품질 자동 · 높음</div>
@@ -1270,7 +1293,7 @@ let currentAct=-1,actAnimT=0;
 
 
 // ===== 최종3: 장소 9곳 넓은 맵 (길·구역·경계·외곽 랜드마크) =====
-const MAP_BOUNDS={minX:-14,maxX:14,minZ:-8,maxZ:11};
+const MAP_BOUNDS={minX:-20,maxX:20,minZ:-13,maxZ:15};
 const wideGroups=[];
 const widePalette=[0x8a9a7a,0xe8d3a8,0xd8c49a,0xe8dcc8,0xb8a888,0x9aa39b,0xb08a6a,0xc8d4cc,0x8a9a7a];
 const wideLeaf=[0x2e6b46,0x2f6b4f,0xe8b84b,0x3f7d8a,0x2e6b46,0x54666e,0xa85f3d,0x2f7d9a,0x256b4a];
@@ -2065,6 +2088,247 @@ function emoteSprite(txt,color){const cv=document.createElement('canvas');cv.wid
 const botEmotes=[['♥','#e84c7a'],['♪','#3f7d8a'],['★','#e8a13c']].map((e,i)=>{
  const sp=emoteSprite(e[0],e[1]);sp.position.set(0,4.35,0);bots[i].add(sp);return sp;});
 const heroEmote=emoteSprite('♥','#e84c7a');heroEmote.position.set(0,4.15,0);hero.add(heroEmote);
+
+// ===== 2026-12-28 활동 연출 다이내믹 업그레이드 =====
+// 실제 활동처럼: 예비동작 -> 실행 -> 결과, 캐릭터·소품·카메라·입자·빛이 함께 움직인다.
+const dyn={act:-1,t:0,pulse:0,result:0,entry:0,quality:0,shake:0,camBase:null,tgtBase:null,heroBase:null,catBase:null,lastBurst:0,frames:0,events:0};
+const dynColors=[0xffb13c,0xffd28a,0xdff0ff,0x9fd4e8,0xbfe6ff,0xffa8c8,0xbfe8a8,0xffa8c8,0xffd9a0,0xa8d8a8,0xd8b083,0xe8d8b8];
+// 활동 전용 소품(기존 소품에 더해 실제 동작이 보이게)
+const axeProp=new THREE.Group();axeProp.visible=false;hero.add(axeProp);
+{const h=cap(.045,1.15,C.brown,.28,.42,0);h.rotation.z=-.5;axeProp.add(h);
+ const hd=sph(.30,C.metal,-.02,.88,0,1.35,.72,.24);axeProp.add(hd);
+ axeProp.add(sph(.16,mat(0xd8e4ea,.35),-.34,.88,0,1,.55,.18));
+ axeProp.position.set(.62,1.05,.52);axeProp.rotation.y=.35;}
+const cupProp=new THREE.Group();cupProp.visible=false;hero.add(cupProp);
+{cupProp.add(sph(.24,C.white,0,0,0,1,.85,1));
+ cupProp.add(sph(.20,mat(0x4a2c18,.55),0,.15,0,1,.25,1));
+ const hd=torus(.16,.035,C.white,.26,0,0,Math.PI);hd.rotation.z=-Math.PI/2;cupProp.add(hd);
+ cupProp.position.set(-.62,1.18,.55);}
+const scopeHeroProp=new THREE.Group();scopeHeroProp.visible=false;hero.add(scopeHeroProp);
+{const tb=cap(.11,.72,mat(0x3f7d8a,.45),.18,.22,0);tb.rotation.z=1.05;scopeHeroProp.add(tb);
+ scopeHeroProp.add(sph(.14,C.metal,.52,.48,0,1,1,.7));
+ scopeHeroProp.add(sph(.09,C.brownD,-.18,-.02,0));
+ scopeHeroProp.position.set(.35,1.95,.48);scopeHeroProp.rotation.y=-.25;}
+const walkBeacon=new THREE.Group();walkBeacon.visible=false;scene.add(walkBeacon);
+{const ring=torus(1.15,.07,new THREE.MeshBasicMaterial({color:0xffd28a,fog:false,transparent:true,opacity:.95}),0,.08,0);
+ ring.rotation.x=Math.PI/2;walkBeacon.add(ring);
+ const pillar=mesh(new THREE.CylinderGeometry(.32,.55,4.6,20,1,true),
+  new THREE.MeshBasicMaterial({color:0xffd28a,fog:false,transparent:true,opacity:.20,side:THREE.DoubleSide,depthWrite:false}),0,2.3,0);
+ walkBeacon.add(pillar);
+ const star=sph(.34,new THREE.MeshBasicMaterial({color:0xffe9a8,fog:false}),0,4.9,0,1,1.25,.45);walkBeacon.add(star);}
+function dynCaptureBase(){
+ dyn.camBase=camPos.clone();dyn.tgtBase=camTarget.clone();
+ dyn.heroBase={x:heroPos.x,z:heroPos.z,rot:rot,lift:heroLift,tilt:heroTilt};
+ if(currentAct===5)dyn.catBase=cat.position.clone();
+}
+function dynTrigger(points,strength){
+ dyn.pulse=Math.min(1.25,Math.max(dyn.pulse,strength==null?1:strength));
+ dyn.result=1;dyn.quality=points||0;dyn.shake=(points>=90?.16:.07)*(strength==null?1:strength);
+ dyn.events++;
+ const c=dynColors[currentAct]||0xffe9a8;
+ spawnBurst(heroPos.x,3.0,heroPos.z+.9,c,points>=90?22:12,1.7,2.1);
+ if(currentAct===0)flameBoost=Math.min(.5,flameBoost+.3);
+ if(currentAct===9)hammockAmp=2.6;
+}
+function dynBurst(t,x,y,z,n,spread,up){
+ if(t-dyn.lastBurst<.28)return;dyn.lastBurst=t;
+ spawnBurst(x,y,z,dynColors[currentAct]||0xffe9a8,n,spread,up);
+}
+const dynEase=u=>u<0?0:u>1?1:u*u*(3-2*u);
+const dynPulseWave=(u,a,b)=>{const v=(u-a)/(b-a);return v<0||v>1?0:Math.sin(v*Math.PI);};
+function applyDynPose(t,dt){
+ dyn.frames++;
+ if(currentAct<0){axeProp.visible=cupProp.visible=scopeHeroProp.visible=walkBeacon.visible=false;return;}
+ if(dyn.act!==currentAct){dyn.act=currentAct;dyn.t=0;dyn.entry=1;dynCaptureBase();}
+ dyn.t+=dt;dyn.pulse*=Math.exp(-dt*2.1);dyn.result=Math.max(0,dyn.result-dt*.5);
+ dyn.entry=Math.max(0,dyn.entry-dt*.8);dyn.shake*=Math.exp(-dt*5);
+ const act=currentAct,p=dyn.pulse,r=dyn.result,amp=1+p*1.5;
+ const cyc=(t*0.55)%1; // 활동 공통 사이클
+ axeProp.visible=act===10;cupProp.visible=act===11;scopeHeroProp.visible=act===2;
+ walkBeacon.visible=act===6&&typeof mini!=='undefined'&&mini.active&&!!mini.walkTarget;
+ if(walkBeacon.visible&&mini.walkTarget){
+  walkBeacon.position.set(mini.walkTarget[0],0,mini.walkTarget[1]);
+  const bs=1+Math.sin(t*4)*.13;walkBeacon.scale.set(bs,1,bs);
+  walkBeacon.rotation.y=t*1.6;
+ }
+ // 공통: 숨쉬기보다 큰 몸통 반동·찌그러짐
+ const bounce=Math.sin(t*2.2)*.025+p*.05;
+ hero.position.y+=bounce;
+ hero.scale.y*=(1+Math.sin(t*2.2)*.012+p*.035);
+ hero.scale.x*=(1-p*.02);hero.scale.z*=(1-p*.02);
+ headG.rotation.y+=Math.sin(t*.9)*.06;
+ if(act===0){ // 불멍: 꼬치 넣었다 빼고 돌리기, 불꽃 커짐
+  const dip=dynPulseWave(cyc,0,.62),turn=Math.sin(t*2.4);
+  armR.g.rotation.x=-.72-dip*.55;armR.g.rotation.z=.62+turn*.16;
+  armR.elbow.rotation.x=-.25-dip*.35;armL.g.rotation.x=-.42+Math.sin(t*1.7)*.12;
+  hero.rotation.x+=.10+dip*.16;hero.position.z-=dip*.22;hero.position.y+=Math.sin(t*3)*.02;
+  stickProp.rotation.x=-dip*.5;stickProp.rotation.z=turn*.28;stickProp.position.y=1.15-dip*.18;
+  flameBoost=Math.min(.5,Math.max(flameBoost,.18+dip*.32+p*.30));
+  if(mallowMat)mallowMat.color.setHSL(.09,.72,.96-dip*.30-p*.08);
+  dynBurst(t,heroPos.x,2.2,heroPos.z-1.6,7,1.0,1.7);
+ }else if(act===1){ // 텐트: 들어가 눕고 이불 끌어올리듯 팔 움직임, 랜턴 빛 차오름
+  const lie=dynEase(Math.min(1,dyn.t/1.4)),breath=Math.sin(t*1.35);
+  hero.rotation.x=heroTilt-lie*.34+breath*.025;
+  hero.position.y+=lie*.18+breath*.035;hero.position.z-=lie*.35;
+  armR.g.rotation.x=-.35-lie*.55+breath*.10;armL.g.rotation.x=-.35-lie*.45-breath*.08;
+  armR.g.rotation.z=.35;armL.g.rotation.z=-.35;
+  heroLegs[0].rotation.x=-.55-lie*.35;heroLegs[1].rotation.x=-.45-lie*.30;
+  headG.rotation.x=-.18+breath*.05;
+  if(stageAnim.hang){stageAnim.hang.scale.setScalar(1.08+lie*.28+p*.25);
+   stageAnim.hang.rotation.z=Math.sin(t*1.5)*.13;}
+  if(stageAnim.bear){stageAnim.bear.position.y=1.65+Math.abs(Math.sin(t*2.2))*.10+p*.12;
+   stageAnim.bear.rotation.z=Math.sin(t*2.2)*.08;}
+  dynBurst(t,heroPos.x,3.2,heroPos.z-1.2,5,.8,1.0);
+ }else if(act===2){ // 별 보기: 망원경 조준·고개 젖히기·별똥별
+  const aim=Math.sin(t*.75);
+  armR.g.rotation.x=-1.55+aim*.18;armR.g.rotation.z=.42;
+  armL.g.rotation.x=-1.25-aim*.14;armL.elbow.rotation.x=-.55;
+  hero.rotation.x-=.16;hero.rotation.y+=aim*.10;
+  headG.rotation.x=-.48+Math.sin(t*.9)*.07;headG.rotation.y=aim*.22;
+  scopeHeroProp.rotation.z=aim*.16+p*.12;scopeHeroProp.position.y=1.95+Math.sin(t*1.8)*.035;
+  if(stageAnim.shoot){const sc=(t%4.2)/4.2;
+   stageAnim.shoot.material.opacity=Math.sin(sc*Math.PI)*(.55+p*.45);
+   stageAnim.shoot.position.set(-7+sc*13,10.8-sc*2.8,-12.5);}
+  dynBurst(t,heroPos.x,4.4,heroPos.z-2.2,6,1.4,.7);
+ }else if(act===3){ // 낚시: 뒤로 젖혀 던지기 -> 기다림 -> 당기기 -> 물고기 점프
+  const cast=dynPulseWave(cyc,0,.34),wait=dynPulseWave(cyc,.34,.72),pull=dynPulseWave(cyc,.72,1);
+  const power=Math.max(pull,p);
+  armR.g.rotation.x=-.55-cast*1.05+pull*.75;armL.g.rotation.x=-.45-cast*.55+pull*.45;
+  armR.elbow.rotation.x=-.35-cast*.45;armL.elbow.rotation.x=-.65+pull*.3;
+  hero.rotation.x+=cast*.20-pull*.24;hero.position.z+=cast*.18-pull*.30;
+  hero.position.y+=pull*.10;headG.rotation.x=.08-wait*.10-pull*.12;
+  rod.visible=true;
+  rod.rotation.x=-cast*.75+pull*.55+Math.sin(t*2.2)*.035;
+  rod.rotation.z=Math.sin(t*1.7)*.06-pull*.10;
+  rod.position.y=1.55+cast*.42-pull*.18;
+  if(stageAnim.bobber)stageAnim.bobber.position.y=.16+Math.sin(t*3.2)*.09-pull*.14;
+  const fu=Math.max(pull,Math.max(0,r-.15));
+  fishJump.visible=fu>.08;
+  if(fishJump.visible){fishJump.position.set(2.2-fu*1.5,.25+Math.sin(Math.min(1,fu)*Math.PI)*2.15,-2.6+fu*.9);
+   fishJump.rotation.z=Math.cos(Math.min(1,fu)*Math.PI)*.95;
+   if(fu>.25)dynBurst(t,STAGE_X(3)+1.4,1.2,-1.8,8,1.2,1.6);}
+ }else if(act===4){ // 나룻배: 몸통으로 노 젓기, 배가 앞으로 surge
+  const row=Math.sin(t*2.05),stroke=Math.max(0,row);
+  armR.g.rotation.x=-.72+row*.52;armL.g.rotation.x=-.72+row*.52;
+  armR.elbow.rotation.x=-.45-row*.38;armL.elbow.rotation.x=-.45-row*.38;
+  hero.rotation.x+=row*.17;hero.position.y+=stroke*.07+p*.05;
+  hero.position.x+=.38;hero.position.z=(dyn.heroBase?dyn.heroBase.z:heroPos.z)+stroke*.38+p*.22;headG.rotation.x=row*.08;
+  oarProp.rotation.x=row*.55;oarProp.rotation.z=row*.18;oarProp.position.y=1.25+row*.14;
+  if(stageAnim.boat){stageAnim.boat.position.z=.6+stroke*.38+p*.22;
+   stageAnim.boat.position.y=.05+Math.sin(t*2.05+1.1)*.11;
+   stageAnim.boat.rotation.x=row*.045;stageAnim.boat.rotation.z=Math.sin(t*1.5)*.04;}
+  if(stroke>.72)dynBurst(t,heroPos.x+1.2,.55,heroPos.z-1.1,7,1.1,1.2);
+ }else if(act===5){ // 고양이: 장난감 크게 흔들고 고양이 추적·폴짝
+  const wave=Math.sin(t*4.6),lift=Math.max(0,Math.sin(t*2.3));
+  armR.g.rotation.x=-.95+wave*.34;armR.g.rotation.z=.58+Math.cos(t*4.6)*.28;
+  armR.elbow.rotation.x=-.3+wave*.25;armL.g.rotation.x=-.38+Math.sin(t*2)*.12;
+  hero.rotation.y+=wave*.07;hero.position.y+=lift*.045+p*.06;
+  toyProp.rotation.z=wave*.65;toyProp.rotation.x=Math.cos(t*4.6)*.30;
+  toyProp.position.y=1.2+lift*.28;
+  if(dyn.catBase){const pounce=Math.max(dynPulseWave(cyc,.35,.9),p);
+   cat.position.x=dyn.catBase.x+wave*.34-pounce*.45;
+   cat.position.y=pounce*.92;cat.position.z=dyn.catBase.z-pounce*.28;
+   cat.rotation.z=pounce*.20;cat.rotation.y=-.4+wave*.22;
+   heroEmote.material.opacity=Math.max(heroEmote.material.opacity,pounce*.9);
+   if(pounce>.55)dynBurst(t,cat.position.x,2.0,cat.position.z,7,1.0,1.3);}
+ }else if(act===6){ // 걷기: 발소리 먼지·팔 스윙 강화·목표 비콘
+  const mv=Math.min(1,heroSpeed/3);
+  armL.g.rotation.x+=Math.sin(walkPhase)*.22*mv;
+  armR.g.rotation.x-=Math.sin(walkPhase)*.22*mv;
+  hero.position.y+=Math.abs(Math.sin(walkPhase))*.05*mv+p*.08;
+  if(mv>.25)dynBurst(t,heroPos.x,.28,heroPos.z+.45,4,.55,.55);
+ }else if(act===7){ // 인사: 점프하며 손 흔들기, 주민도 같이 폴짝
+  const hop=Math.abs(Math.sin(t*4.4));
+  hero.position.y+=hop*.22+p*.16;hero.rotation.z+=Math.sin(t*4.4)*.055;
+  armR.g.rotation.z=2.35+Math.sin(t*9)*.42;armR.g.rotation.x=-.25;
+  armR.elbow.rotation.x=-.25+Math.sin(t*9)*.55;
+  armL.g.rotation.x=-.35+Math.sin(t*4.4)*.18;
+  headG.rotation.z=Math.sin(t*4.4)*.09;
+  heroEmote.material.opacity=.95;heroEmote.scale.setScalar(.9+hop*.22);
+  bots.forEach((b,bi)=>{if(b.visible)b.position.y+=Math.abs(Math.sin(t*4.4+bi*1.3))*.13;});
+  dynBurst(t,heroPos.x,3.8,heroPos.z+.6,6,1.1,1.2);
+ }else if(act===8){ // 기타: 스트러밍·코드 짚기·몸 박자·음표
+  const strum=Math.sin(t*8.6),beat=Math.abs(Math.sin(t*4.3));
+  armR.g.rotation.x=-.58+strum*.34;armR.elbow.rotation.x=-.35+strum*.42;
+  armL.g.rotation.x=-.98+Math.sin(t*2.15)*.14;armL.g.rotation.z=-.62;
+  armL.elbow.rotation.x=-.95+Math.sin(t*4.3)*.16;
+  hero.rotation.z+=strum*.045;hero.position.y+=beat*.075+p*.07;
+  headG.rotation.z=strum*.06;headG.rotation.x=.10+beat*.06;
+  guitarProp.rotation.z=-.35+strum*.13;guitarProp.rotation.x=-.15+beat*.08;
+  guitarProp.position.y=1.28+beat*.045;
+  flameBoost=Math.min(.5,Math.max(flameBoost,.14+beat*.24+p*.22));
+  stageAnim.notes.forEach((n,i)=>{n.m.position.y=n.y+Math.sin(t*2.4+n.ph)*.55+p*.35;
+   n.m.material.opacity=.55+.45*Math.sin(t*3.4+n.ph);});
+  dynBurst(t,heroPos.x,3.1,heroPos.z+.7,6,1.1,1.4);
+ }else if(act===9){ // 해먹: 눕고 크게 흔들림, 발 까딱
+  const swing=Math.sin(t*1.55),ampH=1.35+p*1.8;
+  hammockAmp=ampH;
+  hero.rotation.x=heroTilt+swing*.055*ampH;
+  hero.rotation.z+=swing*.085*ampH;
+  hero.position.y+=Math.sin(t*1.55+1.2)*.10*ampH;
+  hero.position.x+=swing*.16*ampH;
+  armR.g.rotation.x=-.22+swing*.16;armL.g.rotation.x=-.22-swing*.16;
+  heroLegs[0].rotation.x=-.18+Math.sin(t*3.1)*.20;
+  heroLegs[1].rotation.x=-.12+Math.sin(t*3.1+Math.PI)*.20;
+  headG.rotation.z=swing*.07;
+  if(stageAnim.hammock){stageAnim.hammock.rotation.z=swing*.11*ampH;
+   stageAnim.hammock.position.y=Math.sin(t*1.55+1.2)*.07*ampH;}
+  dynBurst(t,heroPos.x,3.4,heroPos.z,4,.9,.8);
+ }else if(act===10){ // 장작: 도끼 높이 들기 -> 내려치기 -> 장작 갈라짐
+  const cyc2=(t*.62)%1;
+  const lift=dynEase(Math.min(1,cyc2/.52)),chop=dynPulseWave(cyc2,.52,.72),recover=dynPulseWave(cyc2,.72,1);
+  const swing=lift*(1-chop)-chop*1.25;
+  armR.g.rotation.x=-.45-swing*1.25;armL.g.rotation.x=-.40-swing*1.15;
+  armR.elbow.rotation.x=-.30-lift*.35+chop*.25;armL.elbow.rotation.x=-.35-lift*.3;
+  hero.rotation.x+=lift*.13-chop*.30;hero.position.y+=lift*.10-chop*.07+p*.04;
+  hero.position.z+=lift*.12-chop*.22;headG.rotation.x=lift*.10-chop*.16;
+  axeProp.rotation.z=swing*.95;axeProp.rotation.x=-chop*.35;
+  axeProp.position.y=1.05+lift*.38-chop*.28;
+  if(stageAnim.axe)stageAnim.axe.rotation.z=-lift*.55+chop*1.05;
+  const split=Math.max(chop,p);
+  logHalves.forEach((h,hi)=>{h.visible=split>.18;
+   if(h.visible){h.position.set((hi?1:-1)*(.3+split*1.25),1.7-split*1.30,split*.55);
+    h.rotation.z=(hi?1:-1)*split*1.55;}});
+  if(chop>.72)dynBurst(t,STAGE_X(10),1.9,.7,10,1.5,1.7);
+ }else if(act===11){ // 커피: 주전자 기울여 따르기 -> 컵 들고 향 맡기
+  const pour=dynPulseWave(cyc,.12,.62),sip=dynPulseWave(cyc,.68,1);
+  armR.g.rotation.x=-.78-pour*.38+sip*.22;armR.elbow.rotation.x=-.45-pour*.25-sip*.55;
+  armL.g.rotation.x=-.62-sip*.72;armL.elbow.rotation.x=-.55-sip*.75;
+  hero.rotation.x+=pour*.13-sip*.07;hero.position.y+=sip*.05+p*.04;
+  headG.rotation.x=pour*.14-sip*.18;
+  cupProp.position.set(-.62+sip*.34,1.18+sip*.72,.55+sip*.18);
+  cupProp.rotation.z=sip*.22;
+  if(stageAnim.kettle)stageAnim.kettle.rotation.z=-pour*.30;
+  if(pourStream){pourStream.visible=pour>.18;
+   pourStream.scale.y=.55+pour*.55;pourStream.material.opacity=.35+pour*.6;}
+  dynBurst(t,heroPos.x-.4,2.5,heroPos.z-.7,5,.65,1.0);
+ }
+}
+function applyDynCamera(t){
+ if(currentAct<0)return;
+ const p=dyn.pulse,entry=dyn.entry;
+ const swayX=Math.sin(t*.62)*.55+p*.22,swayY=Math.sin(t*.83+1.2)*.22+p*.18;
+ if(mode==='act'&&dyn.camBase){
+  const pull=currentAct===5?4.3:2.6;
+  camPos.set(dyn.camBase.x+swayX*.7,dyn.camBase.y+.55+swayY-entry*.7,dyn.camBase.z+pull-entry*1.6-p*.55);
+  const hx=dyn.heroBase?dyn.heroBase.x:dyn.tgtBase.x;
+  camTarget.set(dyn.tgtBase.x+(hx-dyn.tgtBase.x)*.55+Math.sin(t*.5)*.22,dyn.tgtBase.y+.15+Math.sin(t*.7)*.14+p*.18,dyn.tgtBase.z);
+ }else{
+  camPos.x+=swayX*.35;camPos.y+=swayY*.5;
+  camTarget.y+=p*.18;
+ }
+ if(dyn.shake>.004){
+  camPos.x+=(Math.random()*2-1)*dyn.shake;
+  camPos.y+=(Math.random()*2-1)*dyn.shake*.7;
+ }
+}
+window.__dynState=()=>({act:currentAct,mode,pulse:dyn.pulse,result:dyn.result,events:dyn.events,frames:dyn.frames,
+ hero:[hero.position.x,hero.position.y,hero.position.z],armR:armR.g.rotation.x,armL:armL.g.rotation.x,
+ cam:[camera.position.x,camera.position.y,camera.position.z],
+ props:{axe:axeProp.visible,cup:cupProp.visible,scope:scopeHeroProp.visible,rod:rod.visible,beacon:walkBeacon.visible},
+ mini:(typeof mini!=='undefined'?{act:mini.act,round:mini.round,score:mini.score,active:mini.active,complete:mini.complete}:null),
+ seq:(typeof seq!=='undefined'?{act:seq.act,phase:seq.phase}:null)});
+
 const clock=new THREE.Clock();
 function tick(){
  requestAnimationFrame(tick);
@@ -2077,12 +2341,14 @@ function tick(){
    else applyQuality(qualityLevel);}
   else applyQuality(qualityLevel);}
  // walking: 속도 보간(가속·감속) + 4포즈 걷기(접지-내림-통과-올림)
- let mx=(keys.right?1:0)-(keys.left?1:0),mz=(keys.down?1:0)-(keys.up?1:0);
+ let ix=(keys.right?1:0)-(keys.left?1:0),iz=(keys.down?1:0)-(keys.up?1:0);
+ const _cs=Math.cos(camOrbit),_sn=Math.sin(camOrbit);
+ let mx=_cs*ix+_sn*iz,mz=-_sn*ix+_cs*iz; // 화면(카메라) 기준 이동
  const wantMove=(mx||mz)&&mode==='village';
  if(wantMove){const l=Math.hypot(mx,mz);mx/=l;mz/=l;targetRot=Math.atan2(mx,mz);}
  const accel=wantMove?7:9;
- heroVel.x+=(((wantMove?mx*4.35:0))-heroVel.x)*(1-Math.exp(-dt*accel));
- heroVel.z+=(((wantMove?mz*4.35:0))-heroVel.z)*(1-Math.exp(-dt*accel));
+ heroVel.x+=(((wantMove?mx*5.0:0))-heroVel.x)*(1-Math.exp(-dt*accel));
+ heroVel.z+=(((wantMove?mz*5.0:0))-heroVel.z)*(1-Math.exp(-dt*accel));
  heroSpeed=Math.hypot(heroVel.x,heroVel.z);
  const moving=heroSpeed>.18&&mode==='village';
  if(mode==='village'){const ox=heroPos.x,oz=heroPos.z;
@@ -2144,6 +2410,7 @@ function tick(){
  armR.g.rotation.z+=(armRz-armR.g.rotation.z)*easeK;
  armL.elbow.rotation.x+=(elbL-armL.elbow.rotation.x)*easeK;
  armR.elbow.rotation.x+=(elbR-armR.elbow.rotation.x)*easeK;
+ applyDynPose(t,dt);
  // 배낭·랜턴 따라오기(팔로우스루)
  pack.position.y=1.42+(moving?Math.sin(walkPhase*2-0.7)*.035*wAmt:Math.sin(t*1.7-.6)*.012);
  pack.rotation.z=moving?Math.sin(walkPhase-.6)*.05*wAmt:0;
@@ -2169,6 +2436,7 @@ function tick(){
   f.material.opacity=.35+.45*(.5+.5*Math.sin(t*2.4+u.p));});
  if(mode==='village'){camPos.set(heroPos.x*.94+.25+heroVel.x*.25,8.3,heroPos.z+17.4+heroVel.z*.22);camTarget.set(heroPos.x*.97+heroVel.x*.35,2.1,heroPos.z-1.9+heroVel.z*.3);}
  if(mode==='entry'){camPos.set(.6,5.0,20.5);camTarget.set(.2,2.75,-1);}
+ applyDynCamera(t);
  const _off=camPos.clone().sub(camTarget).multiplyScalar(zoomDist);
  const _ca=Math.cos(camOrbit),_sa=Math.sin(camOrbit);
  const _desired=new THREE.Vector3(camTarget.x+_off.x*_ca+_off.z*_sa,camTarget.y+_off.y,camTarget.z-_off.x*_sa+_off.z*_ca);
@@ -2190,7 +2458,7 @@ function tick(){
   anim.shoot.position.set(2.2-cyc*3.4,.9-cyc*1.5,0);}
  // 활동 전체화면 무대 애니메이션
  stageAnim.flames.forEach(f=>{const sc=1+flameBoost+Math.sin(t*7.5+f.ph)*.14+Math.sin(t*13+f.ph*2)*.06;
-  f.m.scale.set(2-sc,sc,2-sc);f.m.rotation.z=(f.rz||0)+Math.sin(t*3.1+f.ph)*.09;});
+  f.m.scale.set(1.3-(sc-1)*.45,sc*.74,1.3-(sc-1)*.45);f.m.rotation.z=(f.rz||0)+Math.sin(t*3.1+f.ph)*.09;});
  if(stageAnim.emberPts&&stageGroups[0]&&stageGroups[0].visible){
   const pa=stageAnim.emberPts.geometry.attributes.position;
   for(let i=0;i<pa.count;i++){let y=pa.getY(i)+dt*(.9+(i%5)*.22);if(y>7.5)y=.2;
@@ -2347,8 +2615,8 @@ function tick(){
   g.clearRect(0,0,W,H);g.fillStyle=(window.__placeMapColors||['rgba(18,64,52,.92)'])[placeIdx]||'rgba(18,64,52,.92)';g.fillRect(0,0,W,H);
   g.fillStyle=(window.__placeMapWater||['rgba(84,184,200,.75)'])[placeIdx]||'rgba(84,184,200,.75)';g.fillRect(0,0,W,mz2(-4.6));
   g.strokeStyle='rgba(232,211,168,.9)';g.lineWidth=13;g.lineCap='round';
-  g.beginPath();g.moveTo(mx2(-14),mz2(1.2));g.lineTo(mx2(14),mz2(1.2));g.stroke();
-  g.beginPath();g.moveTo(mx2(0),mz2(-8));g.lineTo(mx2(0),mz2(11));g.stroke();
+  g.beginPath();g.moveTo(mx2(-20),mz2(1.2));g.lineTo(mx2(20),mz2(1.2));g.stroke();
+  g.beginPath();g.moveTo(mx2(0),mz2(-13));g.lineTo(mx2(0),mz2(15));g.stroke();
   g.fillStyle='#ffd28a';[[-10.5,1.2],[10.5,1.2],[0,-6.2],[0,8.8],[0,1.2]].forEach(p=>{g.beginPath();g.arc(mx2(p[0]),mz2(p[1]),7,0,7);g.fill();});
   bots.forEach(b=>{g.fillStyle='#a8d8ff';g.beginPath();g.arc(mx2(b.position.x),mz2(b.position.z),6,0,7);g.fill();});
   g.save();g.translate(mx2(heroPos.x),mz2(heroPos.z));g.rotate(Math.atan2(Math.sin(rot),-Math.cos(rot)));
@@ -2696,7 +2964,505 @@ window.__patchState=()=>({place:places[placeIdx][0],hero:[heroPos.x,heroPos.z],m
  obstacles:(obstaclesByPlace[placeIdx]||[]).length,resetVisible:$('resetBtn').style.display,
  miniPanel:$('miniPanel').style.display,miniTitle:$('miniTitle').textContent,miniDesc:$('miniDesc').textContent});
 
-// ===== v4.1 공개 서버 연결: 방 분리(마을당 30명·전체 240명) 서버에 입장·위치 공유 =====
+// ===== 2026-12-28 업그레이드: 참고 게임 구성(동물의 숲·플레이투게더·포켓 캠프·라그나로크·고양이와 스프) 분위기만 참고 =====
+// 저작권 자산 복사 없음. 마을 광장·집·상점·캠핑장·낚시터·꽃밭, 주민 대화·퀘스트, 꾸미기·가구, 수집 도감 확장.
+const upgradeGroups=[],upgradeAnim={smoke:[],fountain:null,lampGlow:[]};
+const groundColors=[0x3d6b4a,0xc7a56e,0x7a9a58,0xbfae86,0x8a9a7a,0x6d7a72,0x9a7a62,0x9aa8a2,0x4e7a52];
+const waterColors=[0x1f6f8f,0x2f7d9a,0x3f8a9a,0x2a6d8f,0x3f8a9a,0x2f7186,0xd9906a,0x2f9ab8,0x54b8c8];
+function upGroup(i){const g=new THREE.Group();g.visible=i===0;scene.add(g);upgradeGroups[i]=g;return g;}
+function houseAt(pi,g,x,z,wall,roofC,rot=0){
+ const h=new THREE.Group();h.position.set(x,0,z);h.rotation.y=rot;g.add(h);
+ h.add(sph(1,mat(wall),0,1.15,0,1.65,1.18,1.25));
+ const roof=mesh(new THREE.ConeGeometry(2.05,1.15,4),mat(roofC),0,2.75,0);roof.rotation.y=Math.PI/4;roof.scale.z=.82;h.add(roof);
+ h.add(sph(.42,mat(0x7a4a2e),0,.78,1.22,.72,1.05,.22)); // 둥근 문
+ h.add(sph(.07,mat(0xffd28a),.24,.82,1.42,1,1,.5));
+ [-.85,.85].forEach(dx=>h.add(sph(.34,new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffaa3d,emissiveIntensity:1.5}),dx,1.35,1.16,.85,1,.22)));
+ h.add(cap(.16,.55,mat(0x9a8a7a),.95,3.15,-.35));
+ for(let i=0;i<3;i++){const sm=sph(.20+i*.07,new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.35-i*.08,roughness:1}),.95,3.75+i*.42,-.35);
+  sm.castShadow=false;h.add(sm);sm.userData.dynamic=true;upgradeAnim.smoke.push({m:sm,ph:i*1.3,x:.95,y:3.75+i*.42,z:-.35});}
+ flowerPatch(g,x-1.5,z+1.55,[0xf2a7a0,0xffd28a,0xffffff],12);
+ addObstacle(pi,x,z,1.85);return h;
+}
+function shopStall(pi,g,x,z,rot=0){
+ const s=new THREE.Group();s.position.set(x,0,z);s.rotation.y=rot;g.add(s);
+ s.add(sph(1,mat(0x9a6a42),0,.72,0,1.45,.42,.85));
+ [-1.25,1.25].forEach(dx=>[-.65,.65].forEach(dz=>s.add(cap(.06,.95,mat(0x6e4525),dx,1.15,dz))));
+ for(let i=0;i<5;i++){const aw=sph(1,mat(i%2?0xfff4dc:0xe8843c),-1.25+i*.62,2.28,.12,.36,.20,1.05);aw.rotation.x=.22;s.add(aw);}
+ [[-.8,.25,0xe84c7a],[-.25,.35,0xffd28a],[.35,.25,0x8fd8a8],[.9,.32,0x54b8c8]].forEach(p=>s.add(sph(.24,mat(p[2]),p[0],1.18,p[1])));
+ smallSign(s,0,1.15,0xe8843c);
+ addObstacle(pi,x,z,1.55);return s;
+}
+const plankGeo=new THREE.CylinderGeometry(.52,.52,.16,10),postGeo=new THREE.CylinderGeometry(.055,.055,.84,8);
+const plankMat2=mat(0xa87a4e),postMat2=mat(0x6e4525);
+function boardwalk(g,x1,z1,x2,z2){
+ const len=Math.hypot(x2-x1,z2-z1),n=Math.max(2,Math.round(len/.85));
+ const planks=new THREE.InstancedMesh(plankGeo,plankMat2,n+1);
+ const posts=new THREE.InstancedMesh(postGeo,postMat2,(Math.floor(n/3)+1)*2);
+ const d=new THREE.Object3D();let pc=0;
+ for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,z=z1+(z2-z1)*i/n;
+  d.position.set(x,.16,z);d.rotation.set(0,0,0);d.scale.set(1,1,1);d.updateMatrix();planks.setMatrixAt(i,d.matrix);
+  if(i%3===0){[-.45,.45].forEach(off=>{d.position.set(x+off,.28,z);d.updateMatrix();posts.setMatrixAt(pc++,d.matrix);});}}
+ posts.count=pc;planks.instanceMatrix.needsUpdate=true;posts.instanceMatrix.needsUpdate=true;
+ g.add(planks);g.add(posts);
+}
+const fenceMat=mat(0xe8dcc8),fenceBallGeo=new THREE.SphereGeometry(.09,10,8);
+function fenceRow(g,x1,z1,x2,z2){
+ const len=Math.hypot(x2-x1,z2-z1),n=Math.max(2,Math.round(len/1.15));
+ const posts=new THREE.InstancedMesh(postGeo,fenceMat,n+1);
+ const balls=new THREE.InstancedMesh(fenceBallGeo,fenceMat,n+1);
+ const d=new THREE.Object3D();
+ for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n,z=z1+(z2-z1)*i/n;
+  d.rotation.set(0,0,0);d.scale.set(1,1,1);
+  d.position.set(x,.42,z);d.updateMatrix();posts.setMatrixAt(i,d.matrix);
+  d.position.set(x,.88,z);d.updateMatrix();balls.setMatrixAt(i,d.matrix);}
+ posts.instanceMatrix.needsUpdate=true;balls.instanceMatrix.needsUpdate=true;
+ g.add(posts);g.add(balls);
+ const rail=tube([[x1,.62,z1],[(x1+x2)/2,.66,(z1+z2)/2],[x2,.62,z2]],.035,fenceMat);g.add(rail);
+}
+function grassTufts(g,pi){
+ const geo=new THREE.ConeGeometry(.09,.42,6),m=mat(pi===1||pi===6?0x9ab86a:0x5a9a5e,1);
+ const inst=new THREE.InstancedMesh(geo,m,90),d=new THREE.Object3D();let c=0;
+ for(let i=0;i<160&&c<90;i++){const x=-19+((i*67+pi*31)%380)/10,z=-7+((i*83+pi*17)%210)/10;
+  if(Math.abs(x)<1.6||Math.abs(z-1.2)<1.2||isWaterAt(x,z,pi))continue;
+  d.position.set(x,.20,z);d.rotation.set(Math.sin(i)*.18,i,Math.cos(i)*.15);
+  const sc=.8+((i*7)%10)/18;d.scale.set(sc,sc,sc);d.updateMatrix();inst.setMatrixAt(c++,d.matrix);}
+ inst.count=c;inst.instanceMatrix.needsUpdate=true;g.add(inst);
+}
+// 물 경계: 장소별 물 영역(타원/띠) + 산책로·선착장 통로 예외
+function ellipseIn(x,z,cx,cz,rx,rz){const dx=(x-cx)/rx,dz=(z-cz)/rz;return dx*dx+dz*dz<1;}
+function isWaterAt(x,z,pi){
+ pi=(pi===undefined?placeIdx:pi);
+ if(pi===0){if(Math.abs(x)<1.15&&z>=-9.2&&z<-4.4)return false; // 낚시 선착장
+  if(z>=-6.3&&z<=-5.1)return false; // 물가 산책로
+  return z<-5.0;}
+ if(pi===2){if(x>=4.4&&x<=6.1)return false; // 강변 산책로
+  return ellipseIn(x,z,9.5,-1,5.5,10)||ellipseIn(x,z,-10,-5.8,7,2.6);}
+ if(pi===4){if(x>=4.6&&x<=6.3)return false;
+  return ellipseIn(x,z,8.8,-1,5.8,10);}
+ if(pi===8){if(x>=-3.2&&x<=3.2&&z>=-3.8&&z<=-2.0)return false; // 다리
+  return [[-6,5.8],[-2.5,2.8],[1.2,-.2],[4.8,-3.2]].some(p=>ellipseIn(x,z,p[0],p[1],3.6,1.05));}
+ // 바다·갯벌·항구 장소: 북쪽 물 + 물가 산책로 통로
+ if(pi===7&&Math.abs(x)<1.25&&z>=-9.0&&z<-3.2)return false; // 항구 부두
+ if(z>=-5.3&&z<=-4.1)return false; // 물가 산책로
+ const cz=[0,-6.2,0,-6.4,0,-6.5,-6.3,-6.2,0][pi];
+ return ellipseIn(x,z,0,cz,17,3.35)||z<-8.6;
+}
+let waterToastT=0;
+function enforceWater(){
+ if(mode!=='village')return;
+ if(!isWaterAt(heroPos.x,heroPos.z))return;
+ // 가장 가까운 물가로 밀어내기: 후보 방향 중 물이 아닌 가장 가까운 지점 탐색(미끄러지듯 빠져나옴)
+ let best=null,bd=1e9;
+ for(let a=0;a<16;a++){const ang=a/16*Math.PI*2;
+  for(const r of [.35,.7,1.1,1.6,2.3,3.2]){
+   const x=heroPos.x+Math.cos(ang)*r,z=heroPos.z+Math.sin(ang)*r;
+   if(x<MAP_BOUNDS.minX+.5||x>MAP_BOUNDS.maxX-.5||z<MAP_BOUNDS.minZ+.5||z>MAP_BOUNDS.maxZ-.5)continue;
+   if(!isWaterAt(x,z)&&r<bd){bd=r;best=[x,z];}}}
+ if(best){heroPos.x=best[0];heroPos.z=best[1];}
+ else{heroPos.x=0;heroPos.z=1.2;}
+ resolveCollisions(heroPos);
+ const now=performance.now();
+ if(now-waterToastT>3500){waterToastT=now;caption('🌊 물가예요 · 산책로와 선착장에서는 물 가까이 갈 수 있어요');}
+}
+// 장소별 확장: 넓은 땅·물·물가 산책로·경계 울타리/빛돌
+for(let pi=0;pi<9;pi++){
+ const g=upGroup(pi);
+ if(pi!==0)disc(g,0,1,25,19,groundColors[pi],.008);
+ if(pi===2||pi===4){disc(g,15.5,1,7.5,19,waterColors[pi],.016);boardwalk(g,5.25,-7.5,5.25,10.5);}
+ else if(pi===8){disc(g,7.5,-6.5,9,4.5,waterColors[pi],.016);}
+ else{disc(g,0,-10.5,25,6.5,waterColors[pi],.016);
+  for(let k=0;k<11;k++){const f=sph(1,mat(0xffffff,.5),-16+k*3.2,.05,-4.15+Math.sin(k*1.6)*.25,1.25,.035,.20);
+   f.material.transparent=true;f.material.opacity=.65;g.add(f);}
+  boardwalk(g,-17,-4.7,17,-4.7);}
+ if(pi===0)boardwalk(g,0,-4.4,0,-9.0);
+ if(pi===7)boardwalk(g,0,-3.2,0,-8.8);
+ // 경계: 울타리(남·동·서) + 빛돌
+ fenceRow(g,-19.6,14.6,19.6,14.6);fenceRow(g,-19.6,-2,-19.6,14.6);fenceRow(g,19.6,-2,19.6,14.6);
+ for(let x=-19.6;x<=19.6;x+=3.27)g.add(sph(.16,new THREE.MeshStandardMaterial({color:0xbfe6ff,emissive:0x54b8c8,emissiveIntensity:1.1}),x,.24,14.6));
+ grassTufts(g,pi);
+}
+// 기본 마을 구성: 광장·집·상점·캠핑장·낚시터·꽃밭 (동물의 숲/포켓 캠프식 마을 구성 참고)
+(function villageLayout(){
+ const g=upgradeGroups[0];
+ // 광장: 둥근 바닥 + 분수 + 램프 + 벤치
+ disc(g,6.8,9.4,3.6,3.0,0xd8c49a,.045);disc(g,6.8,9.4,2.7,2.25,0xe8dcc8,.052);
+ const basin=mesh(new THREE.CylinderGeometry(1.05,1.2,.55,28),mat(0x9ab8b0),6.8,.28,9.4);g.add(basin);
+ const fwater=disc(g,6.8,9.4,.92,.92,0x54b8c8,.58);fwater.userData.dynamic=true;upgradeAnim.fountain=fwater;
+ g.add(cap(.13,.75,mat(0x7a9a92),6.8,.85,9.4));
+ const spout=sph(.30,new THREE.MeshStandardMaterial({color:0xbfeaff,transparent:true,opacity:.75,roughness:.25}),6.8,1.55,9.4,.65,1.25,.65);g.add(spout);
+ spout.userData.dynamic=true;upgradeAnim.lampGlow.push(spout);addObstacle(0,6.8,9.4,1.35);
+ [[3.9,9.4,.5],[9.7,9.4,-.5],[6.8,12.6,0]].forEach(p=>wideBench(g,p[0],p[1],p[2]));
+ [[3.6,7.4],[10.0,7.4],[3.6,11.4],[10.0,11.4]].forEach(p=>wideLantern(g,p[0],p[1]));
+ smallSign(g,3.2,12.4,0x2e6b46);
+ // 집 2채 + 상점
+ houseAt(0,g,-11.5,8.5,0xf3e4c8,0x8a4b32,.35);
+ houseAt(0,g,11.5,9.0,0xd8ecdf,0x3f7d8a,-.35);
+ shopStall(0,g,12.5,3.4,-.5);
+ // 캠핑장(서쪽): 텐트 3 + 모닥불 자리 + 통나무
+ miniTent(0,g,-13.5,4.6,0xe8843c,.5);miniTent(0,g,-14.5,.2,0x2f8a9a,-.3);miniTent(0,g,-12.8,-3.4,0xe8b84b,.2);
+ disc(g,-10.8,1.2,1.5,1.5,0x8a7a62,.05);
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2;rockAt(0,g,-10.8+Math.cos(a)*1.05,1.2+Math.sin(a)*1.05,.34,0x71808a);}
+ wideBench(g,-10.8,3.4,0);
+ // 꽃밭(동쪽) + 울타리
+ disc(g,14.2,12.6,3.2,2.0,0x6d9a58,.04);
+ flowerPatch(g,14.2,12.6,[0xf2a7a0,0xffd28a,0xffffff,0xb8a8e0],42);
+ fenceRow(g,11.4,11.2,17.0,11.2);
+ // 낚시터 안내 + 물가 벤치
+ smallSign(g,1.9,-4.2,0x2f7d9a);wideBench(g,-3.2,-4.0,.3);wideBench(g,3.6,-4.0,-.3);
+ // 과일나무(수집 느낌)
+ [[-16,10.5],[16.5,6.5],[-16.5,-1.5],[17,-2.5]].forEach(p=>{
+  roundTree(0,g,p[0],p[1],.95,0x3f8a52);
+  for(let i=0;i<6;i++)g.add(sph(.14,mat(i%2?0xe84c3c:0xffb13c),p[0]+Math.cos(i*2.2)*.85,2.3+((i*37)%10)/14,p[1]+Math.sin(i*2.2)*.85));});
+})();
+// 다른 장소에도 주민 자리·상점/쉼터 한 곳씩 (장소마다 다른 색·소품)
+[[1,13.5,6.5],[2,-13,7.5],[3,13,7],[4,13.5,8],[5,-13.5,7],[6,13.5,7.5],[7,-13.5,6.5],[8,-13.5,8.5]].forEach(cfg=>{
+ const pi=cfg[0],g=upgradeGroups[pi];
+ if(pi%2)shopStall(pi,g,cfg[1],cfg[2],cfg[1]>0?-.5:.5);
+ else houseAt(pi,g,cfg[1],cfg[2],0xf3e4c8,[0,0,0xd98f35,0,0x54666e,0,0,0x256b4a][pi],cfg[1]>0?-.35:.35);
+ wideBench(g,cfg[1]>0?cfg[1]-3.4:cfg[1]+3.4,cfg[2]-2.2,0);
+ flowerPatch(g,cfg[1]>0?cfg[1]-2.6:cfg[1]+2.6,cfg[2]+2.4,[0xf2a7a0,0xffd28a,0xffffff],18);
+});
+// 정적 소품 행렬 고정 (휴대폰 성능)
+upgradeGroups.forEach(g=>g.traverse(o=>{if(o!==g&&!o.userData.dynamic){o.updateMatrix();o.matrixAutoUpdate=false;}}));
+// 도감 확장 + 상점 가구
+[['quest','💬','주민 부탁','주민 퀘스트 완료하기'],['decor','🪑','내 가구','가구 배치하기'],
+ ['style','🎩','새 모자','모자 색 바꾸기'],['plaza','⛲','마을 광장','광장 분수 찾아가기'],
+ ['fruit','🍎','과일나무','과일나무 찾아가기']].forEach(c=>{if(!collectibles.some(x=>x[0]===c[0]))collectibles.push(c);});
+[['lampItem','🏮','캠핑 램프',25,'가구로 놓을 수 있어요'],['benchItem','🪑','통나무 벤치',35,'가구로 놓을 수 있어요'],
+ ['potItem','🌸','꽃 화분',20,'가구로 놓을 수 있어요']].forEach(it=>{if(!shopItems.some(x=>x[0]===it[0]))shopItems.push(it);});
+// 캐릭터 꾸미기: 모자·목도리 (상태 저장)
+state.custom=state.custom||{hat:0,scarf:0};
+const hatColors=[0xe8843c,0x2f8a9a,0xe84c7a,0xe8b84b,0x7a5ac8];
+const hatGroup=new THREE.Group();hatGroup.position.set(0,.62,.02);hatGroup.rotation.z=-.14;headG.add(hatGroup);
+const hatMat=mat(hatColors[state.custom.hat%5],.9);
+hatGroup.add(sph(.46,hatMat,0,.10,0,1.08,.55,1.08));
+hatGroup.add(sph(.16,mat(0xfff4dc,.95),.34,.34,0));
+const scarfMat=mat(hatColors[state.custom.scarf%5],.95);
+const scarf=torus(.40,.13,scarfMat,0,1.92,.06);scarf.rotation.x=Math.PI/2-.15;hero.add(scarf);
+const scarfTail=cap(.11,.30,scarfMat,.34,1.55,.42);scarfTail.rotation.z=.25;hero.add(scarfTail);
+function applyCustom(){hatMat.color.setHex(hatColors[state.custom.hat%5]);
+ scarfMat.color.setHex(hatColors[state.custom.scarf%5]);saveState();}
+// 가구 배치 (저장·장소별 표시)
+state.furniture=state.furniture||[];
+const furnitureGroup=new THREE.Group();scene.add(furnitureGroup);
+const furnitureKinds=[['lamp','🏮 램프'],['bench','🪑 벤치'],['pot','🌸 꽃 화분'],['tentDeco','⛺ 작은 텐트']];
+let furniturePick=0;
+function buildFurniture(){
+ while(furnitureGroup.children.length)furnitureGroup.remove(furnitureGroup.children[0]);
+ state.furniture.forEach(f=>{
+  const g=new THREE.Group();g.position.set(f.x,0,f.z);g.rotation.y=f.rot||0;
+  g.userData.place=f.place;furnitureGroup.add(g);
+  if(f.kind==='lamp'){g.add(cap(.05,.55,mat(0x6e4525),0,.62,0));
+   g.add(sph(.22,new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffaa3d,emissiveIntensity:1.9}),0,1.32,0));
+   g.add(mesh(new THREE.ConeGeometry(.36,.30,20),mat(0x8a3b2a),0,1.62,0));}
+  else if(f.kind==='bench'){g.add(sph(1,mat(0x9a6a42),0,.48,0,1.15,.16,.42));
+   [-.75,.75].forEach(dx=>g.add(cap(.09,.32,mat(0x6e4525),dx,.22,0)));}
+  else if(f.kind==='pot'){g.add(mesh(new THREE.CylinderGeometry(.34,.26,.46,20),mat(0xb5501f),0,.23,0));
+   g.add(sph(.34,mat(0x4e8a52),0,.62,0,1,.8,1));
+   for(let i=0;i<6;i++)g.add(sph(.10,mat([0xf2a7a0,0xffd28a,0xffffff][i%3]),Math.cos(i*2.1)*.28,.82+((i*29)%10)/40,Math.sin(i*2.1)*.28));}
+  else{[-1,1].forEach(sd=>{const roof=sph(1,mat(0x2f8a9a),sd*.44,.72,0,.70,.95,.85);roof.rotation.z=sd*.62;g.add(roof);});
+   g.add(sph(.36,new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffaa3d,emissiveIntensity:1.4}),0,.55,.55,1,1.1,.25));}
+ });
+}
+buildFurniture();
+function placeFurniture(){
+ const kind=furnitureKinds[furniturePick%furnitureKinds.length][0];
+ const fx=heroPos.x+Math.sin(rot)*1.7,fz=heroPos.z+Math.cos(rot)*1.7;
+ if(isWaterAt(fx,fz)){toast('🌊 물가에는 가구를 놓을 수 없어요');return;}
+ state.furniture.push({kind,x:+fx.toFixed(2),z:+fz.toFixed(2),rot:+rot.toFixed(2),place:placeIdx});
+ if(state.furniture.length>24)state.furniture.shift();
+ saveState();buildFurniture();unlock('decor','내 가구');
+ addRecord('가구 배치 · '+furnitureKinds[furniturePick%furnitureKinds.length][1]+' · '+places[placeIdx][0]);
+ toast('🪑 '+furnitureKinds[furniturePick%furnitureKinds.length][1]+' 놓았어요 · 메뉴에서 바꿀 수 있어요');chime();
+}
+// 주민 대화·퀘스트
+state.quest=state.quest||{idx:0,status:'none',base:0,done:0};
+state.placeVisits=state.placeVisits||[0];
+const questDefs=[
+ {title:'불멍 온기 나누기',desc:'불멍 활동을 1번 해주세요',check:()=>(state.actCounts[0]||0),need:1},
+ {title:'호수 물고기 구경',desc:'낚시 활동을 1번 해주세요',check:()=>(state.actCounts[3]||0),need:1},
+ {title:'고양이와 인사',desc:'고양이 활동을 1번 해주세요',check:()=>(state.actCounts[5]||0),need:1},
+ {title:'새 장소 산책',desc:'장소를 2곳 이상 방문해 주세요',check:()=>state.placeVisits.length,need:2},
+ {title:'기타 한 곡',desc:'기타 치기 활동을 1번 해주세요',check:()=>(state.actCounts[8]||0),need:1},
+ {title:'커피 한 잔',desc:'커피 끓이기 활동을 1번 해주세요',check:()=>(state.actCounts[11]||0),need:1}];
+function questProgress(){const q=questDefs[state.quest.idx%questDefs.length];
+ return Math.max(0,Math.min(q.need,q.check()-state.quest.base));}
+const talkBtn=document.createElement('button');talkBtn.id='talkBtn';talkBtn.textContent='💬 주민과 이야기';
+document.body.appendChild(talkBtn);
+const questPanel=document.createElement('div');questPanel.id='questPanel';document.body.appendChild(questPanel);
+let nearBot=null;
+function openQuest(bot){
+ const name=bot?bot.userData.name:'주민';
+ const q=questDefs[state.quest.idx%questDefs.length];
+ const lines={'하늘':'오늘 바람이 참 좋아요. 광장 분수 소리 들리세요? 🌿',
+  '바다':'물가 산책로 따라 걸으면 기분이 좋아져요 🌊',
+  '별이':'밤하늘 별이 잘 보이는 날이에요 ✨'};
+ let body='',btn='';
+ if(state.quest.status==='none'){
+  body='<b>'+q.title+'</b><br>'+q.desc+'<br><small>보상 🪙 15</small>';
+  btn='<button id="questMain">부탁 들어주기</button>';
+ }else if(questProgress()>=q.need){
+  body='<b>'+q.title+'</b><br>다 해주셨네요, 고마워요!<br><small>보상 🪙 15</small>';
+  btn='<button id="questMain">보상 받기 🪙 15</button>';
+ }else{
+  body='<b>'+q.title+'</b><br>'+q.desc+'<br><small>진행 '+questProgress()+'/'+q.need+'</small>';
+  btn='<button id="questMain">알겠어요</button>';
+ }
+ questPanel.innerHTML='<div class="qname">💬 '+name+'</div><p>'+(lines[name]||'안녕하세요 🌿')+'</p><p>'+body+'</p>'
+  +btn+'<button id="questClose">닫기</button>';
+ questPanel.style.display='block';
+ $('questClose').onclick=()=>questPanel.style.display='none';
+ $('questMain').onclick=()=>{
+  if(state.quest.status==='none'){state.quest.status='doing';state.quest.base=q.check();saveState();
+   toast('💬 부탁을 받았어요 · '+q.title);addRecord('주민 부탁 받음 · '+q.title);}
+  else if(questProgress()>=q.need){state.coins+=15;state.quest.done=(state.quest.done||0)+1;
+   state.quest.idx=(state.quest.idx+1)%questDefs.length;state.quest.status='none';state.quest.base=0;saveState();
+   unlock('quest','주민 부탁');addRecord('주민 부탁 완료 · '+q.title+' · 🪙 +15');
+   toast('🎉 부탁 완료 · 🪙 +15');chime();}
+  questPanel.style.display='none';};
+}
+talkBtn.onclick=()=>openQuest(nearBot||bots[0]);
+// 메뉴·꾸미기 시트 확장
+const origOpenSheet=openSheet;
+openSheet=function(kind){
+ origOpenSheet(kind);
+ if(kind==='menu'){
+  const extra=document.createElement('div');extra.className='list';
+  extra.innerHTML='<button data-up="quest">💬 주민 부탁 '+(state.quest.status==='doing'?'· 진행 '+questProgress()+'/'+questDefs[state.quest.idx%questDefs.length].need:'')+'</button>'
+   +'<button data-up="furniture">🪑 가구 놓기 · '+furnitureKinds[furniturePick%furnitureKinds.length][1]+'</button>'
+   +'<button data-up="furnKind">🔄 가구 바꾸기</button>'
+   +'<button data-up="furnClear">🧹 마지막 가구 치우기</button>';
+  $('sheetBody').appendChild(extra);
+  extra.querySelector('[data-up="quest"]').onclick=()=>{closeSheet();openQuest(nearBot||bots[0]);};
+  extra.querySelector('[data-up="furniture"]').onclick=()=>{closeSheet();placeFurniture();};
+  extra.querySelector('[data-up="furnKind"]').onclick=()=>{furniturePick=(furniturePick+1)%furnitureKinds.length;openSheet('menu');};
+  extra.querySelector('[data-up="furnClear"]').onclick=()=>{state.furniture.pop();saveState();buildFurniture();openSheet('menu');toast('🧹 가구를 치웠어요');};
+ }
+ if(kind==='clothes'){
+  const extra=document.createElement('div');
+  extra.innerHTML='<p class="muted">모자·목도리 색도 바꿀 수 있어요.</p><div class="list">'
+   +'<button data-up="hat">🎩 모자 색 바꾸기</button><button data-up="scarf">🧣 목도리 색 바꾸기</button></div>';
+  $('sheetBody').appendChild(extra);
+  extra.querySelector('[data-up="hat"]').onclick=()=>{state.custom.hat=(state.custom.hat+1)%5;applyCustom();
+   unlock('style','새 모자');toast('🎩 모자 색을 바꿨어요');};
+  extra.querySelector('[data-up="scarf"]').onclick=()=>{state.custom.scarf=(state.custom.scarf+1)%5;applyCustom();toast('🧣 목도리 색을 바꿨어요');};
+ }
+};
+// ===== 활동 미니게임 업그레이드: 목표·조작·보상 명확, 종류 다양화 =====
+const miniGoals={
+ 0:'목표: 장작을 넣어 불을 키우기 · 조작: 버튼 연타 · 보상: 점수만큼 코인',
+ 1:'목표: 텐트를 따뜻하게 밝히기 · 조작: 빛 색 고르기 · 보상: 점수만큼 코인',
+ 2:'목표: 별 순서를 기억하기 · 조작: 순서대로 누르기 · 보상: 점수만큼 코인',
+ 3:'목표: 물고기 잡기 · 조작: 노란 구간에서 당기기 · 보상: 점수만큼 코인',
+ 4:'목표: 배를 앞으로 보내기 · 조작: 노 방향 번갈아 고르기 · 보상: 점수만큼 코인',
+ 5:'목표: 고양이와 놀기 · 조작: 보는 방향 고르기 · 보상: 점수만큼 코인',
+ 6:'목표: 빛나는 지점까지 산책 · 조작: 방향키 이동 · 보상: 점수만큼 코인',
+ 7:'목표: 인사 표시 기억하기 · 조작: 순서대로 누르기 · 보상: 점수만큼 코인',
+ 8:'목표: 음 순서 연주하기 · 조작: 들은 순서대로 누르기 · 보상: 점수만큼 코인',
+ 9:'목표: 포근하게 흔들기 · 조작: 노란 구간에서 누르기 · 보상: 점수만큼 코인',
+ 10:'목표: 장작 쪼개기 · 조작: 노란 구간에서 내려치기 · 보상: 점수만큼 코인',
+ 11:'목표: 넘치지 않게 따르기 · 조작: 노란 구간에서 멈추기 · 보상: 점수만큼 코인'};
+Object.assign(miniDefs[0],{type:'mash',title:'🔥 장작 넣기',desc:'버튼을 눌러 장작을 넣어요'});
+Object.assign(miniDefs[2],{type:'sequence',title:'✨ 별 순서 소원',desc:'별 순서를 기억해 눌러요'});
+Object.assign(miniDefs[4],{type:'choice',title:'🛶 노 젓기',desc:'노를 번갈아 저어요'});
+Object.assign(miniDefs[7],{type:'sequence',title:'👋 인사 순서',desc:'인사 표시 순서를 기억해 눌러요'});
+Object.assign(miniDefs[8],{type:'sequence',title:'🎸 음 순서 연주',desc:'음 순서를 기억해 눌러요'});
+miniDefs[3].desc='찌가 노란 구간에 닿을 때 🎣 당기기 버튼을 눌러요';
+miniDefs[9].desc='해먹이 노란 구간에 올 때 🌙 버튼을 눌러요';
+miniDefs[10].desc='도끼 빛이 노란 구간에 닿을 때 🪓 버튼을 눌러요';
+miniDefs[11].desc='커피 빛이 노란 구간에 닿을 때 ☕ 버튼을 눌러요';
+const miniGoalEl=document.createElement('div');miniGoalEl.id='miniGoal';
+$('miniPanel').insertBefore(miniGoalEl,$('miniDesc'));
+mini.extra=null;
+startMini=function(i){
+ const def=miniDefs[i];if(!def)return;
+ mini.act=i;mini.round=0;mini.score=0;mini.active=true;mini.complete=false;mini.marker=0;mini.dir=1;mini.extra=null;
+ $('miniPanel').style.display='block';$('miniTitle').textContent=def.title;
+ miniGoalEl.textContent=miniGoals[i]||'';
+ if(i===6||i===7)$('chatbar').style.display='none';
+ nextMiniRound();
+};
+nextMiniRound=function(){
+ if(mini.act<0)return;
+ mini.round++;
+ if(mini.round>3){completeMini();return;}
+ const def=miniDefs[mini.act],choices=$('miniChoices'),track=$('miniTrack');
+ mini.roundStart=performance.now();mini.feedbackUntil=0;mini.extra=null;
+ miniGoalEl.textContent=miniGoals[mini.act]||'';
+ $('miniDesc').textContent=def.desc;miniMeta();
+ choices.innerHTML='';choices.style.display='none';track.style.display='none';
+ const showChoices=(opts,onPick)=>{
+  $('actBtn').style.display='none';choices.style.display='flex';
+  opts.forEach(o=>{const b=document.createElement('button');b.textContent=o[0];
+   b.onclick=()=>onPick(o,b);choices.appendChild(b);});};
+ if(def.type==='timing'){
+  mini.width=.26-(mini.round-1)*.04;mini.target=.14+Math.random()*(.86-mini.width);
+  mini.marker=Math.random()*.2;mini.dir=1;track.style.display='block';
+  const tg=$('miniTarget');tg.style.left=(mini.target*100)+'%';tg.style.width=(mini.width*100)+'%';
+  $('miniMarker').style.left='0%';
+  $('actBtn').textContent=['🎯 지금!','🎯 지금!','✨ 소원 빌기','🎣 당기기','🛶 노 젓기','🐱 흔들기','','','🎸 연주하기','🌙 흔들기','🪓 내려치기','☕ 멈추기'][mini.act]||'🎯 지금!';
+  $('actBtn').style.display='block';
+ }else if(def.type==='mash'){
+  const need=6+mini.round*3;mini.extra={need,taps:0};
+  track.style.display='block';
+  const tg=$('miniTarget');tg.style.left='0%';tg.style.width='100%';
+  $('miniMarker').style.left='0%';
+  $('miniDesc').textContent='🔥 버튼을 '+need+'번 눌러 장작을 넣어요';
+  $('actBtn').textContent='🔥 장작 넣기 0/'+need;$('actBtn').style.display='block';
+ }else if(def.type==='sequence'){
+  const sets={2:[['★ 별','★'],['♥ 마음','♥'],['♪ 노래','♪']],
+   7:[['♥ 사랑','♥'],['♪ 노래','♪'],['★ 별','★']],
+   8:[['🎵 도','도',262],['🎵 미','미',330],['🎵 솔','솔',392]]};
+  const set=sets[mini.act]||sets[2],len=mini.round+1,seqArr=[];
+  for(let k=0;k<len;k++)seqArr.push(set[Math.floor(Math.random()*set.length)]);
+  mini.extra={seq:seqArr,idx:0,mistakes:0};
+  $('miniDesc').textContent='순서: '+seqArr.map(s=>s[0]).join(' → ')+' · 같은 순서로 눌러요';
+  if(mini.act===8&&audioReady())seqArr.forEach((s,k)=>pluck(s[2],k*.28,.11));
+  showChoices(set,(o,b)=>{
+   if(!mini.extra||performance.now()<mini.feedbackUntil)return;
+   const want=mini.extra.seq[mini.extra.idx];
+   if(o[1]===want[1]){
+    mini.extra.idx++;b.style.background='#e8843c';
+    if(mini.act===8&&audioReady())pluck(o[2],0,.12);
+    else if(audioReady())tone(760+mini.extra.idx*90,.35,.05,'sine',0,0,'chime');
+    $('miniDesc').textContent='좋아요 '+mini.extra.idx+'/'+mini.extra.seq.length+' · 순서: '+mini.extra.seq.map(s=>s[0]).join(' → ');
+    if(mini.extra.idx>=mini.extra.seq.length)
+     answerMini(mini.extra.mistakes===0?100:(mini.extra.mistakes===1?70:45),'순서를 다 맞혔어요!');
+   }else{
+    mini.extra.mistakes++;mini.extra.idx=0;
+    $('miniDesc').textContent='아쉬워요, 처음부터 다시 · 순서: '+mini.extra.seq.map(s=>s[0]).join(' → ');
+    if(audioReady())tone(240,.3,.05,'sine',0,180,'chime');
+   }});
+ }else if(def.type==='choice'){
+  let prompt='',opts=[];
+  if(mini.act===1){prompt='따뜻한 빛은 어느 색일까요?';opts=[['🟠 따뜻한 주황',1],['🔵 차가운 파랑',0],['🟣 보라빛',0]];}
+  if(mini.act===4){const side=mini.round%2?'⬅️ 왼쪽 노':'➡️ 오른쪽 노';
+   prompt='이번에는 '+side+'를 저어요';opts=[['⬅️ 왼쪽 노',side.includes('왼쪽')?1:0],['➡️ 오른쪽 노',side.includes('오른쪽')?1:0]];}
+  if(mini.act===5){const dirs=[['⬅️ 왼쪽','left'],['⬆️ 가운데','center'],['➡️ 오른쪽','right']];
+   const pick=dirs[Math.floor(Math.random()*3)];mini.correct=pick[1];
+   prompt='고양이가 '+pick[0]+'을 보고 있어요. 그쪽으로 흔들어요';
+   opts=dirs.map(d=>[d[0],d[1]===mini.correct?1:0]);}
+  $('miniDesc').textContent=prompt;
+  showChoices(shuffle(opts),o=>answerMini(o[1]?100:25,o[1]?'정확해요!':'괜찮아요, 다음 라운드예요'));
+ }else if(def.type==='walk'){
+  $('actBtn').style.display='none';
+  const targets=[[-8,1.2],[8,1.2],[0,-3.4],[0,8.4],[-6.5,6.5],[6.5,6.5]];
+  mini.walkTarget=targets[(mini.round+placeIdx)%targets.length];
+  $('miniDesc').textContent='빛나는 목표 지점까지 방향키로 걸어가요';miniMeta('목표까지 계산 중');
+ }
+};
+answerMini=function(points,msg){
+ if(!mini.active||mini.complete||performance.now()<mini.feedbackUntil)return;
+ mini.score+=points;mini.feedbackUntil=performance.now()+720;
+ $('miniDesc').textContent=msg+' · +'+points+'점';miniMeta();
+ actAnimT=1;if(mini.act===0||mini.act===8)flameBoost=.45;
+ if(audioReady())actSound(mini.act,points>=90?2:(points>=50?1:0));
+ spawnBurst(heroPos.x,3.0,heroPos.z+.8,points>=90?0xffe9a8:0xbfe6ff,points>=90?18:10,1.4,1.7);
+ setTimeout(()=>{if(mini.active&&mini.act===currentAct)nextMiniRound();},mini.act===6?430:740);
+};
+pressMini=function(){
+ if(mini.complete){startMini(mini.act);return;}
+ const def=miniDefs[mini.act];if(!def)return;
+ if(def.type==='mash'&&mini.extra){
+  if(performance.now()<mini.feedbackUntil)return;
+  mini.extra.taps++;actAnimT=1;flameBoost=Math.min(.8,mini.extra.taps/mini.extra.need*.8);
+  $('miniMarker').style.left=Math.min(100,mini.extra.taps/mini.extra.need*100)+'%';
+  $('actBtn').textContent='🔥 장작 넣기 '+mini.extra.taps+'/'+mini.extra.need;
+  if(audioReady())burst(.12,.09,'highpass',1600,1,0,'fire');
+  spawnBurst(heroPos.x,2.8,heroPos.z+.8,0xffb13c,5,1.1,1.5);
+  if(mini.extra.taps>=mini.extra.need){
+   const sec=(performance.now()-mini.roundStart)/1000;
+   answerMini(sec<6?100:(sec<10?75:50),'불이 활활 커졌어요!');}
+  return;}
+ if(def.type!=='timing')return;
+ const center=mini.target+mini.width/2,dist=Math.abs(mini.marker-center);
+ const points=dist<=mini.width/4?100:(mini.marker>=mini.target&&mini.marker<=mini.target+mini.width?65:(dist<=.16?30:10));
+ answerMini(points,points===100?'완벽한 타이밍이에요!':points===65?'좋아요!':points===30?'아깝지만 해냈어요':'조금 빗나갔어요');
+};
+completeMini=function(){
+ mini.complete=true;mini.active=true;
+ const bonus=Math.max(2,Math.round(mini.score/30));
+ state.coins+=bonus;saveState();
+ const grade=mini.score>=260?'🌟 최고예요':mini.score>=180?'✨ 아주 좋아요':'🌿 포근하게 해냈어요';
+ $('miniDesc').textContent=grade+' · 보상 🪙 +'+bonus+' · 다시 하거나 마을로 돌아가요';
+ $('miniMeta').textContent='최종 점수 '+mini.score+'/300 · 보상 🪙 +'+bonus;
+ $('miniTrack').style.display='none';
+ const choices=$('miniChoices');choices.innerHTML='';choices.style.display='flex';
+ const again=document.createElement('button');again.textContent='↻ 다시 하기';again.onclick=()=>startMini(mini.act);choices.appendChild(again);
+ const done=document.createElement('button');done.textContent=mini.act===6||mini.act===7?'🌿 계속 쉬기':'🏕 마을로';
+ done.onclick=()=>{if(mini.act===6||mini.act===7){stopMini();$('chatbar').style.display='flex';caption('천천히 걸어보세요');}
+  else{mode='village';hideActUI();caption('천천히 걸어보세요');}};
+ choices.appendChild(done);
+ addRecord('미니게임 완료 · '+acts[mini.act][1]+' · '+mini.score+'점 · 🪙 +'+bonus);
+ toast(grade+' · '+mini.score+'점 · 🪙 +'+bonus);chime();
+ if(mini.act!==6&&mini.act!==7&&seq.act<0)startSeq(mini.act);
+ else spawnBurst(heroPos.x,3.2,heroPos.z+.8,0xffe9a8,22,1.8,2.0);
+ $('actBtn').textContent='↻ 다시 하기';
+ $('actBtn').style.display=(miniDefs[mini.act].type==='timing'||miniDefs[mini.act].type==='mash')?'block':'none';
+};
+// 업그레이드 루프: 장소 표시·물 경계·주민 버튼·장소 방문·광장/과일 도감·연기/분수
+let lastPlaceSeen=placeIdx,plazaSeen=false;
+function syncUpgradeVisibility(){
+ upgradeGroups.forEach((g,i)=>g.visible=i===placeIdx&&mode!=='act');
+ furnitureGroup.children.forEach(g=>g.visible=g.userData.place===placeIdx&&mode!=='act');}
+const origSetPlaceUp=setPlace;
+setPlace=function(i,announce=true){origSetPlaceUp(i,announce);syncUpgradeVisibility();};
+syncUpgradeVisibility();
+function upgradeLoop(now){
+ requestAnimationFrame(upgradeLoop);
+ const t=now/1000;
+ upgradeGroups.forEach((g,i)=>g.visible=i===placeIdx&&mode!=='act');
+ furnitureGroup.children.forEach(g=>g.visible=g.userData.place===placeIdx&&mode!=='act');
+ enforceWater();
+ if(placeIdx!==lastPlaceSeen){lastPlaceSeen=placeIdx;
+  if(!state.placeVisits.includes(placeIdx)){state.placeVisits.push(placeIdx);saveState();}}
+ if(mode==='village'&&placeIdx===0){
+  if(Math.hypot(heroPos.x-6.8,heroPos.z-9.4)<3.6&&!plazaSeen){plazaSeen=true;unlock('plaza','마을 광장');}
+  if([[-16,10.5],[16.5,6.5]].some(p=>Math.hypot(heroPos.x-p[0],heroPos.z-p[1])<3))unlock('fruit','과일나무');
+ }
+ nearBot=null;let nd=4.2;
+ if(mode==='village')bots.forEach(b=>{const d=Math.hypot(b.position.x-heroPos.x,b.position.z-heroPos.z);
+  if(d<nd){nd=d;nearBot=b;}});
+ talkBtn.style.display=(nearBot&&$('sheet').style.display!=='block'&&questPanel.style.display!=='block')?'block':'none';
+ if(nearBot)talkBtn.textContent='💬 '+nearBot.userData.name+'와 이야기';
+ upgradeAnim.smoke.forEach(s=>{const u=((t*.22+s.ph)%1);
+  s.m.position.set(s.x+Math.sin(t*1.4+s.ph)*.18*u,s.y+u*1.1,s.z);
+  s.m.material.opacity=.34*(1-u);const sc=1+u*1.3;s.m.scale.set(sc,sc,sc);});
+ if(upgradeAnim.fountain){const sc=1+Math.sin(t*2.6)*.035;upgradeAnim.fountain.scale.set(.92*sc,.92*sc,1);}
+ upgradeAnim.lampGlow.forEach((m,i)=>{m.scale.y=1.25+Math.sin(t*5+i)*.14;});
+}
+requestAnimationFrame(upgradeLoop);
+window.__upgradeState=()=>({bounds:MAP_BOUNDS,place:places[placeIdx][0],hero:[heroPos.x,heroPos.z],
+ camOrbit,isWater:isWaterAt(heroPos.x,heroPos.z),waterTest:(x,z,pi)=>isWaterAt(x,z,pi),
+ mini:{act:mini.act,type:mini.act>=0?miniDefs[mini.act].type:null,goal:miniGoalEl.textContent,
+  round:mini.round,score:mini.score,active:mini.active,complete:mini.complete,
+  panelRect:(()=>{const r=$('miniPanel').getBoundingClientRect();return{w:r.width,h:r.height,left:r.left,bottom:innerHeight-r.bottom};})()},
+ quest:{...state.quest,progress:questProgress(),title:questDefs[state.quest.idx%questDefs.length].title},
+ furniture:state.furniture.length,custom:{...state.custom},collection:[...state.collection],
+ collectTotal:collectibles.length,placeVisits:[...state.placeVisits],
+ upgradeVisible:upgradeGroups.map(g=>g.visible),talkVisible:talkBtn.style.display,nearBot:nearBot?nearBot.userData.name:null});
+window.__isWaterAt=isWaterAt;
+
+
+// ===== 활동 연출 연결: 미니게임 입력·결과가 실제 동작으로 이어짐 =====
+const _dynStartMini=startMini;
+startMini=function(i){_dynStartMini(i);dyn.act=i;dyn.t=0;dyn.entry=1;dynCaptureBase();
+ if(i===6||i===7)dynTrigger(60,.55);};
+const _dynAnswerMini=answerMini;
+answerMini=function(points,msg){dynTrigger(points,points>=90?1.15:.85);_dynAnswerMini(points,msg);};
+const _dynPressMini=pressMini;
+pressMini=function(){const before=(mini.extra&&mini.extra.taps)||0;_dynPressMini();
+ const after=(mini.extra&&mini.extra.taps)||0;
+ if(after>before)dynTrigger(70,.55);};
+const _dynStartSeq=startSeq;
+startSeq=function(i){dyn.act=i;dynCaptureBase();dynTrigger(90,1);_dynStartSeq(i);};
+document.addEventListener('click',e=>{
+ const ch=e.target.closest&&e.target.closest('#miniChoices button');
+ if(ch)dynTrigger(70,.6);
+ if(e.target.id==='actBtn')dynTrigger(75,.65);
+},true);
+
+// ===== v4.2 공개 서버 연결: 방 분리(마을당 30명·전체 240명) 서버에 입장·위치 공유 =====
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
  let ws=null,myId=null,online=0,tries=0;
@@ -2716,6 +3482,7 @@ window.__patchState=()=>({place:places[placeIdx][0],hero:[heroPos.x,heroPos.z],m
   try{ws.send(JSON.stringify({t:'pos',x:+heroPos.x.toFixed(2),z:+heroPos.z.toFixed(2),f:'f',fr:0,fi:0}));}catch(e){}}},500);
  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{});}
 })();
+
 
 tick();
 window.__ready=true;
