@@ -1,8 +1,18 @@
 const http=require('http'),fs=require('fs'),path=require('path'),{WebSocketServer}=require('ws');
 const PORT=process.env.PORT||3000,ROOM_MAX=30,TOTAL_MAX=240;
 const PRE=['안녕하세요!','같이 낚시해요','월척이다!','불멍 좋다','초롱 예뻐요','잘 가요~'];
-const html=fs.readFileSync(path.join(__dirname,'public','index.html'));
-const srv=http.createServer((q,r)=>{if(q.url==='/health'){r.end('ok');return}r.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'});r.end(html)});
+const PUB=path.join(__dirname,'public');
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json; charset=utf-8','.png':'image/png','.json':'application/json; charset=utf-8'};
+const srv=http.createServer((q,r)=>{
+ const url=(q.url||'/').split('?')[0];
+ if(url==='/health'){r.end('ok');return}
+ const rel=url==='/'?'index.html':url.replace(/^\/+/,'');
+ const file=path.join(PUB,rel);
+ if(!file.startsWith(PUB)||!fs.existsSync(file)||!fs.statSync(file).isFile()){
+  r.writeHead(200,{'Content-Type':TYPES['.html'],'Cache-Control':'no-cache'});
+  r.end(fs.readFileSync(path.join(PUB,'index.html')));return}
+ r.writeHead(200,{'Content-Type':TYPES[path.extname(file)]||'application/octet-stream','Cache-Control':'no-cache'});
+ r.end(fs.readFileSync(file))});
 const wss=new WebSocketServer({server:srv,maxPayload:1024});
 let nid=1;const P=new Map();
 const num=(v,a,b)=>Math.max(a,Math.min(b,+v||0));
