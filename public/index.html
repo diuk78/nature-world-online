@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>쉼온라인 v4.0</title>
+<title>쉼온라인 v4.1</title>
 <meta name="theme-color" content="#1d4d3a">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png">
@@ -70,6 +70,45 @@ body.shot #zoom,body.shot #backBtn{display:none!important}
 #actProgress .track{height:8px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;margin-top:5px;border:1px solid rgba(255,255,255,.35)}
 #actProgress .fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#ffb877,#e8843c);transition:width .18s}
 body.shot #minimap,body.shot #zoneBadge,body.shot #actProgress{display:none!important}
+
+/* ===== 2026-12-28 수정: 겹침·선택 팝업·미니게임 ===== */
+html,body,#c,button,div,span{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+input,textarea{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+#pill{top:10px;left:10px;max-width:calc(100vw - 178px);font-size:12px;padding:7px 11px}
+#qualityBadge{top:10px;right:10px;font-size:10px;padding:6px 8px;max-width:150px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#caption{top:48px;left:10px;right:104px;font-size:13px;line-height:1.35;background:rgba(8,38,48,.55);border-radius:14px;padding:6px 9px;backdrop-filter:blur(5px)}
+#caption:empty{display:none}
+#minimap{top:44px;right:10px;width:84px;height:84px;border-radius:14px}
+#zoneBadge{top:134px;right:10px;width:84px;font-size:10px;padding:4px 2px}
+#side{right:10px;top:47%;gap:8px}
+#side button{width:52px;height:52px;font-size:18px;background:rgba(8,38,48,.82)}
+#pad{left:12px;bottom:14px;touch-action:none}
+#pad button,#side button,#zoom button{touch-action:none}
+#pad button{width:48px;height:48px;margin:2px;background:rgba(8,38,48,.82)}
+#chatbar{left:12px;right:74px;bottom:132px}
+#chatbar input{padding:11px 13px;font-size:13px}
+#chatbar button{padding:11px 14px}
+#zoom{right:12px;bottom:14px}
+#zoom button{width:46px;height:46px}
+#backBtn,#resetBtn{position:fixed;left:12px;top:92px;z-index:9;padding:10px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.42);background:rgba(8,38,48,.86);color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+#resetBtn{display:none}
+#resetBtn.pulse{background:#e8843c;border-color:#ffd28a;animation:resetPulse .7s ease-in-out infinite alternate}
+@keyframes resetPulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+#actBtn{left:calc(50% - 30px);bottom:42px;padding:14px 28px;font-size:16px;z-index:10}
+#actProgress{bottom:272px;width:min(300px,76vw)}
+#toast{bottom:322px;max-width:92vw;white-space:normal;text-align:center;line-height:1.35}
+#miniPanel{position:fixed;left:12px;bottom:104px;width:min(332px,calc(100vw - 86px));z-index:9;display:none;background:rgba(7,34,44,.90);border:1px solid rgba(255,255,255,.34);border-radius:20px;padding:12px 14px 13px;box-shadow:0 12px 34px rgba(0,0,0,.42);backdrop-filter:blur(8px);text-align:center}
+#miniTitle{font-size:16px;font-weight:900}
+#miniDesc{font-size:13px;line-height:1.45;opacity:.94;margin-top:4px;min-height:19px}
+#miniMeta{font-size:12px;font-weight:800;color:#ffd28a;margin-top:5px}
+#miniTrack{position:relative;height:18px;border-radius:999px;background:rgba(255,255,255,.20);border:1px solid rgba(255,255,255,.35);overflow:hidden;margin:10px 2px 2px;display:none}
+#miniTarget{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#ffd28a,#e8843c);border-radius:999px;box-shadow:0 0 14px rgba(255,180,90,.85)}
+#miniMarker{position:absolute;top:-2px;width:6px;height:22px;border-radius:99px;background:#fff;box-shadow:0 0 10px #fff;transform:translateX(-3px)}
+#miniChoices{display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+#miniChoices button{border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:10px 13px;font-size:14px;font-weight:800;cursor:pointer}
+#miniChoices button:active{background:#e8843c}
+body.shot #miniPanel,body.shot #resetBtn{display:none!important}
+@media (max-height:700px){#miniPanel{bottom:96px;padding:9px 12px}#miniDesc{font-size:12px}#actBtn{bottom:36px;padding:12px 24px}#chatbar{bottom:124px}}
 </style></head><body>
 <canvas id="c"></canvas>
 <div id="pill">🌿 밤호수 마을 · 친구 3명 함께</div><div id="qualityBadge">품질 자동 · 높음</div>
@@ -80,7 +119,7 @@ body.shot #minimap,body.shot #zoneBadge,body.shot #actProgress{display:none!impo
 <div id="sheet"><div class="handle"></div><h2 id="sheetTitle"></h2><div id="sheetBody"></div><button id="closeSheet">닫기</button></div>
 <div id="chatbar"><input id="chatInput" placeholder="인사 한마디…"><button id="chatSend">보내기</button></div>
 <canvas id="minimap" width="216" height="216"></canvas><div id="zoneBadge">중심 쉼터</div><div id="toast"></div><div id="actProgress"><span id="actProgressLabel">활동 준비</span><div class="track"><div class="fill" id="actProgressFill"></div></div></div><button id="actBtn"></button><button id="backBtn">← 마을로</button><div id="zoom"><button id="zoomIn" aria-label="화면 크게">＋</button><button id="zoomOut" aria-label="화면 작게">－</button></div>
-<script>
+<button id="resetBtn">🏠 중심으로</button><div id="miniPanel"><div id="miniTitle"></div><div id="miniDesc"></div><div id="miniMeta"></div><div id="miniTrack"><div id="miniTarget"></div><div id="miniMarker"></div></div><div id="miniChoices"></div></div><script>
 /**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -1016,6 +1055,7 @@ for(let i=0;i<64;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({
  scene.add(s);flies.push(s);}
 
 
+const baseVillageObjects=scene.children.slice();
 // ===== 최종2: 장소 8곳 랜드마크 =====
 const landmarkGroups=[];
 function lmGroup(){const g=new THREE.Group();g.visible=false;scene.add(g);landmarkGroups.push(g);return g;}
@@ -1110,7 +1150,7 @@ lmGroup();
  for(let i=0;i<15;i++)g.add(sph(.13,lmMat(0xffffff,.4),-1.5+((i*37)%30)/10,.18,-3.25-((i*23)%12)/14,1,.45,1));
  for(let i=0;i<8;i++){const x=-2.8+i*.8,y=.62+Math.sin(i/7*Math.PI)*.55;g.add(sph(.40,lmMat(0x9a6a42),x,y,-2.55,1,.30,.58));}
  addSign(g,-4.2,-1.5,0x256b4a,0x6e4525);})();
-landmarkGroups.forEach((g,i)=>{if(i>0){g.position.z=.2;g.scale.setScalar(1.38);}});
+landmarkGroups.forEach((g,i)=>{if(i>0){g.position.z=-1.5;g.scale.setScalar(1.02);}});
 landmarkGroups[0].visible=true;
 
 
@@ -2041,14 +2081,15 @@ function tick(){
  const wantMove=(mx||mz)&&mode==='village';
  if(wantMove){const l=Math.hypot(mx,mz);mx/=l;mz/=l;targetRot=Math.atan2(mx,mz);}
  const accel=wantMove?7:9;
- heroVel.x+=(((wantMove?mx*3.6:0))-heroVel.x)*(1-Math.exp(-dt*accel));
- heroVel.z+=(((wantMove?mz*3.6:0))-heroVel.z)*(1-Math.exp(-dt*accel));
+ heroVel.x+=(((wantMove?mx*4.35:0))-heroVel.x)*(1-Math.exp(-dt*accel));
+ heroVel.z+=(((wantMove?mz*4.35:0))-heroVel.z)*(1-Math.exp(-dt*accel));
  heroSpeed=Math.hypot(heroVel.x,heroVel.z);
  const moving=heroSpeed>.18&&mode==='village';
- if(mode==='village'){const nx=heroPos.x+heroVel.x*dt,nz=heroPos.z+heroVel.z*dt;
-  heroPos.x=Math.max(MAP_BOUNDS.minX,Math.min(MAP_BOUNDS.maxX,nx));
-  heroPos.z=Math.max(MAP_BOUNDS.minZ,Math.min(MAP_BOUNDS.maxZ,nz));
-  if((nx!==heroPos.x||nz!==heroPos.z)&&wantMove&&t-zoneToastT>4){zoneToastT=t;caption('🌿 맵 끝이에요 · 빛돌 안쪽에서 쉬어 가요');}
+ if(mode==='village'){const ox=heroPos.x,oz=heroPos.z;
+  heroPos.x=Math.max(MAP_BOUNDS.minX+.45,Math.min(MAP_BOUNDS.maxX-.45,ox+heroVel.x*dt));resolveCollisions(heroPos);
+  heroPos.z=Math.max(MAP_BOUNDS.minZ+.45,Math.min(MAP_BOUNDS.maxZ-.45,oz+heroVel.z*dt));resolveCollisions(heroPos);
+  const atEdge=heroPos.x<=MAP_BOUNDS.minX+.46||heroPos.x>=MAP_BOUNDS.maxX-.46||heroPos.z<=MAP_BOUNDS.minZ+.46||heroPos.z>=MAP_BOUNDS.maxZ-.46;
+  if(atEdge&&wantMove&&t-zoneToastT>4){zoneToastT=t;caption('🌿 맵 끝이에요 · 빛돌 안쪽에서 쉬어 가요 · 🏠 중심으로 돌아갈 수 있어요');}
   const zn=zoneAt(heroPos.x,heroPos.z);
   if(zn!==currentZone){currentZone=zn;$('zoneBadge').textContent='📍 '+zn;
    if(mode==='village')caption('📍 '+places[placeIdx][0]+' · '+zn);}}
@@ -2126,7 +2167,7 @@ function tick(){
   f.position.x=Math.cos(u.a+t*.12)*u.r;f.position.z=Math.sin(u.a+t*.12)*u.r;
   f.position.y=u.y+Math.sin(t*1.3+u.p)*.16;
   f.material.opacity=.35+.45*(.5+.5*Math.sin(t*2.4+u.p));});
- if(mode==='village'){camPos.set(heroPos.x*.88+.4+heroVel.x*.35,9.4,heroPos.z+20+heroVel.z*.3);camTarget.set(heroPos.x*.92+heroVel.x*.5,2.2,heroPos.z-3.8+heroVel.z*.45);}
+ if(mode==='village'){camPos.set(heroPos.x*.94+.25+heroVel.x*.25,8.3,heroPos.z+17.4+heroVel.z*.22);camTarget.set(heroPos.x*.97+heroVel.x*.35,2.1,heroPos.z-1.9+heroVel.z*.3);}
  if(mode==='entry'){camPos.set(.6,5.0,20.5);camTarget.set(.2,2.75,-1);}
  const _off=camPos.clone().sub(camTarget).multiplyScalar(zoomDist);
  const _ca=Math.cos(camOrbit),_sa=Math.sin(camOrbit);
@@ -2303,8 +2344,8 @@ function tick(){
   const g=mm.getContext('2d'),W=216,H=216;
   const mx2=x=>(x-MAP_BOUNDS.minX)/(MAP_BOUNDS.maxX-MAP_BOUNDS.minX)*W;
   const mz2=z=>(z-MAP_BOUNDS.minZ)/(MAP_BOUNDS.maxZ-MAP_BOUNDS.minZ)*H;
-  g.clearRect(0,0,W,H);g.fillStyle='rgba(18,64,52,.92)';g.fillRect(0,0,W,H);
-  g.fillStyle='rgba(84,184,200,.75)';g.fillRect(0,0,W,mz2(-4.6));
+  g.clearRect(0,0,W,H);g.fillStyle=(window.__placeMapColors||['rgba(18,64,52,.92)'])[placeIdx]||'rgba(18,64,52,.92)';g.fillRect(0,0,W,H);
+  g.fillStyle=(window.__placeMapWater||['rgba(84,184,200,.75)'])[placeIdx]||'rgba(84,184,200,.75)';g.fillRect(0,0,W,mz2(-4.6));
   g.strokeStyle='rgba(232,211,168,.9)';g.lineWidth=13;g.lineCap='round';
   g.beginPath();g.moveTo(mx2(-14),mz2(1.2));g.lineTo(mx2(14),mz2(1.2));g.stroke();
   g.beginPath();g.moveTo(mx2(0),mz2(-8));g.lineTo(mx2(0),mz2(11));g.stroke();
@@ -2317,7 +2358,345 @@ function tick(){
  renderer.render(scene,camera);
 }
 
-// ===== v4.0 공개 서버 연결: 방 분리(마을당 30명·전체 240명) 서버에 입장·위치 공유 =====
+// ===== 2026-12-28 수정 패치: 장소 차별화·충돌·미니게임·겹침 =====
+window.__placeMapColors=['rgba(18,64,52,.94)','rgba(146,112,62,.94)','rgba(82,112,52,.94)','rgba(92,104,96,.94)','rgba(74,104,66,.94)','rgba(72,86,88,.94)','rgba(122,82,58,.94)','rgba(62,96,104,.94)','rgba(38,92,62,.94)'];
+window.__placeMapWater=['rgba(54,130,160,.80)','rgba(47,140,175,.85)','rgba(63,150,160,.80)','rgba(42,125,165,.85)','rgba(63,150,160,.78)','rgba(47,125,150,.82)','rgba(235,145,92,.82)','rgba(47,170,195,.88)','rgba(84,190,205,.82)'];
+document.addEventListener('contextmenu',e=>{if(!/INPUT|TEXTAREA/.test(e.target.tagName||''))e.preventDefault();});
+document.addEventListener('selectstart',e=>{if(!/INPUT|TEXTAREA/.test(e.target.tagName||''))e.preventDefault();});
+document.addEventListener('dragstart',e=>e.preventDefault());
+
+const obstaclesByPlace=[
+ [[-2.35,.35,1.45],[2.2,3.2,.95],[-7.2,-.4,.75],[8.8,-.6,.75],[-4.7,-3.2,.65],[6.6,-2.2,.65],[-2.05,-4.9,.55],[.75,-5.6,.5],[-4.55,.2,.65],[6.35,-.6,.6]],
+ [],[],[],[],[],[],[],[]];
+function addObstacle(pi,x,z,r){obstaclesByPlace[pi].push([x,z,r]);}
+function resolveCollisions(pos){
+ const list=obstaclesByPlace[placeIdx]||[];
+ for(let pass=0;pass<2;pass++)for(const o of list){
+  const dx=pos.x-o[0],dz=pos.z-o[1],min=o[2]+.42,d2=dx*dx+dz*dz;
+  if(d2>=min*min)continue;
+  if(d2<.0001){pos.z=o[1]+min;continue;}
+  const d=Math.sqrt(d2);pos.x=o[0]+dx/d*min;pos.z=o[1]+dz/d*min;
+ }
+ pos.x=Math.max(MAP_BOUNDS.minX+.45,Math.min(MAP_BOUNDS.maxX-.45,pos.x));
+ pos.z=Math.max(MAP_BOUNDS.minZ+.45,Math.min(MAP_BOUNDS.maxZ-.45,pos.z));
+}
+const decorGroups=[],animatedDecor=[];
+function decorGroup(i){const g=new THREE.Group();g.visible=i===0;scene.add(g);decorGroups[i]=g;return g;}
+function disc(g,x,z,rx,rz,c,y=.024,rot=0,op=1){const m=new THREE.Mesh(new THREE.CircleGeometry(1,44),mat(c,1));
+ if(op<1){m.material.transparent=true;m.material.opacity=op;}
+ m.rotation.x=-Math.PI/2;m.rotation.z=rot;m.position.set(x,y,z);m.scale.set(rx,rz,1);m.receiveShadow=true;g.add(m);return m;}
+function blob(g,x,z,s,c,sy=.55,y=null){const m=sph(1,mat(c,1),x,y===null?s*sy*.72:y,z,s,s*sy,s*.86);g.add(m);return m;}
+function roundTree(pi,g,x,z,s,leaf){g.add(cap(.15*s,.95*s,mat(0x6a4528),x,.95*s,z));
+ g.add(sph(1.02*s,mat(leaf),x,2.55*s,z,1,1.08,1));
+ g.add(sph(.72*s,mat(leaf),x+.55*s,2.05*s,z+.16,1,1,1));
+ g.add(sph(.62*s,mat(leaf),x-.52*s,2.18*s,z-.1,1,.95,1));addObstacle(pi,x,z,.62*s);}
+function pineAt(pi,g,x,z,s,leaf){addTree(g,x,z,s,leaf);addObstacle(pi,x,z,.58*s);}
+function rockAt(pi,g,x,z,s,c=0x71808a){addRock(g,x,z,s,c);addObstacle(pi,x,z,.72*s);}
+function smallSign(g,x,z,c){g.add(cap(.055,.62,mat(0x6e4525),x,.62,z));
+ const b=sph(1,mat(c),x,1.28,z,.62,.30,.07);g.add(b);
+ g.add(sph(.10,mat(0xfff3d6),x-.22,1.28,z+.08,1.4,.45,.25));}
+function umbrella(pi,g,x,z,c){const p=cap(.04,.85,mat(0x8a5a34),x,1.0,z);p.rotation.z=.14;g.add(p);
+ const u=mesh(new THREE.ConeGeometry(1.05,.38,26),mat(c),x+.16,2.0,z);u.rotation.z=.14;g.add(u);addObstacle(pi,x,z,.42);}
+function tableSet(pi,g,x,z,c){g.add(sph(1,mat(0xf3e4c8),x,.72,z,.72,.10,.72));
+ g.add(cap(.06,.55,mat(0x6e4525),x,.38,z));
+ [[-.85,0],[.85,0]].forEach(d=>g.add(sph(.34,mat(c),x+d[0],.42,z+d[1],1,.55,1)));
+ addObstacle(pi,x,z,.78);}
+function crate(pi,g,x,z,c,rot=0){const b=sph(1,mat(c),x,.42,z,.62,.42,.62);b.rotation.y=rot;g.add(b);
+ g.add(sph(.5,mat(0xd8b083),x,.86,z,.9,.10,.9));addObstacle(pi,x,z,.66);}
+function miniTent(pi,g,x,z,c,rot=0){const t=new THREE.Group();t.position.set(x,0,z);t.rotation.y=rot;g.add(t);
+ [-1,1].forEach(sd=>{const roof=sph(1,mat(c),sd*.48,.82,0,.78,1.05,.95);roof.rotation.z=sd*.62;t.add(roof);});
+ t.add(sph(.42,new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffaa3d,emissiveIntensity:1.5}),0,.62,.62,1,1.15,.25));
+ addObstacle(pi,x,z,1.05);}
+function boatAt(pi,g,x,z,rot,c,tilt=0){const b=addBoat(g,x,z,rot,c);b.rotation.z=tilt;
+ animatedDecor.push({m:b,type:'boat',ph:x+z,y:b.position.y});addObstacle(pi,x,z,1.05);}
+function reedBed(g,x,z,n,c=0x8a9a58){for(let i=0;i<n;i++){const rx=x+((i*37)%17-8)*.16,rz=z+((i*23)%11-5)*.14;
+ const r=cap(.025,.52,mat(c),rx,.58,rz);r.rotation.z=Math.sin(i*1.7)*.13;g.add(r);
+ animatedDecor.push({m:r,type:'reed',ph:i*.7});}}
+function flowerPatch(g,x,z,cols,n=18){for(let i=0;i<n;i++){const fx=x+((i*41)%19-9)*.18,fz=z+((i*29)%13-6)*.16;
+ g.add(sph(.10,mat(cols[i%cols.length]),fx,.17,fz,1,.72,1));g.add(cap(.022,.18,mat(0x4e7a52),fx,.08,fz));}}
+function shellPatch(g,x,z,n=20){for(let i=0;i<n;i++){const sx=x+((i*43)%21-10)*.22,sz=z+((i*31)%13-6)*.18;
+ const sh=sph(.13,mat(i%3?0xfff0dd:0xf2a7a0),sx,.09,sz,1,.42,.78);sh.rotation.y=i;g.add(sh);}}
+function pathDiscs(g,pts,c){pts.forEach(p=>disc(g,p[0],p[1],p[2]||1.25,(p[2]||1.25)*.72,c,.030));}
+
+// 장소별 전용 배경: 기본 마을 숲·호수를 숨기고, 지형·길·소품 배치를 장소마다 다르게 깐다.
+(function buildPlaceDecor(){
+ // 1 몽산포: 모래·조개·파라솔·솔숲·조수웅덩이
+ let g=decorGroup(1);disc(g,0,1.2,17,12,0xc7a56e,.018);disc(g,0,-6.2,17,3.4,0x2f7d9a,.030);
+ pathDiscs(g,[[0,7.5],[0,4.8],[0,2.2],[-3,1.2],[3,1.2],[-6,1.2],[6,1.2]],0xe8d3a8);
+ [[-7,-3.2,2.5],[7.2,-3.4,2.8],[-9,4.8,2.2],[9,5.2,2.4]].forEach(p=>blob(g,p[0],p[1],p[2],0xd9bd8a,.34));
+ [[-5.8,-1.2],[5.9,-.8],[-4.2,5.8]].forEach((p,i)=>umbrella(1,g,p[0],p[1],[0xe8843c,0x2f8a9a,0xe8b84b][i]));
+ disc(g,-5.8,-.1,1.15,.72,0xe84c7a,.038);disc(g,5.9,.3,1.15,.72,0x54b8c8,.038);
+ shellPatch(g,-3.4,-2.5,24);shellPatch(g,3.8,-2.2,20);
+ [[-10,-1],[-11,2.5],[10.5,3.8],[11.5,-.5]].forEach(p=>pineAt(1,g,p[0],p[1],.78,0x2f6b4f));
+ disc(g,-7.8,-3.8,1.5,.75,0x54b8c8,.040,0,.82);disc(g,8.2,-4.1,1.3,.65,0x54b8c8,.040,0,.82);
+ smallSign(g,-2.5,-1.8,0x2f6b73);
+ // 2 강천섬: 은행나무 길·낙엽·아치다리·강
+ g=decorGroup(2);disc(g,0,1.2,17,12,0x7a9a58,.018);disc(g,9.5,-1,5.5,10,0x3f8a9a,.028);disc(g,-10,-5.8,7,2.6,0x3f8a9a,.028);
+ pathDiscs(g,[[0,8],[0,5.4],[0,2.8],[0,.2],[0,-2.4],[-3.4,1.2],[3.4,1.2]],0xd8c49a);
+ [-4.4,4.4].forEach(x=>[-3.6,-.6,2.6,5.8].forEach((z,i)=>roundTree(2,g,x,z,.82,i%2?0xe8b84b:0xd98f35)));
+ flowerPatch(g,-2.2,4.6,[0xe8b84b,0xf4cf6b,0xffffff],26);flowerPatch(g,2.3,-1.4,[0xe8b84b,0xf4cf6b],22);
+ for(let i=0;i<9;i++){const x=-3.2+i*.8,y=.55+Math.sin(i/8*Math.PI)*.8;g.add(sph(.42,mat(0x9a6a42),x,y,-5.4,1,.30,.62));}
+ smallSign(g,-2.6,-2.2,0x7a8a3a);wideBench(g,-6.8,3.4,.5);wideBench(g,6.4,6.2,-.4);
+ // 3 안목: 카페 골목·커피잔·테이블·방파제
+ g=decorGroup(3);disc(g,0,1.2,17,12,0xbfae86,.018);disc(g,0,-6.4,17,3.2,0x2a6d8f,.030);
+ pathDiscs(g,[[-6,6],[-4,3.8],[-2,1.6],[0,.8],[2.5,.8],[5,1.2],[7.5,1.2]],0xe8dcc8);
+ [[-6.7,3.8,0xe8dcc8],[-7.0,-.2,0xb7d3d8],[-6.5,-3.8,0xf2c4ce]].forEach((p,i)=>{
+  g.add(sph(1,mat(p[2]),p[0],1.0,p[1],1.35,1.0,.95));
+  const roof=mesh(new THREE.ConeGeometry(1.55,.62,4),mat(i%2?0x3f7d8a:0x8a4b32),p[0],2.25,p[1]);roof.rotation.y=Math.PI/4;g.add(roof);
+  g.add(sph(.34,new THREE.MeshStandardMaterial({color:0xffd98a,emissive:0xffaa3d,emissiveIntensity:1.6}),p[0]+1.15,1.05,p[1],.22,1.1,.7));
+  addObstacle(3,p[0],p[1],1.35);});
+ tableSet(3,g,-4.2,4.6,0x3f7d8a);tableSet(3,g,-4.0,.2,0xe8843c);tableSet(3,g,4.2,4.8,0x2f8a9a);
+ umbrella(3,g,6.8,-.6,0xfff4dc);
+ for(let i=0;i<8;i++)rockAt(3,g,3.2+i*.78,-4.4-Math.sin(i)*.22,.46,0x7b8a91);
+ addLighthouse(g,9.8,-4.8,2.9,0xffffff,0xd94f3d);addObstacle(3,9.8,-4.8,.75);
+ smallSign(g,-2.5,-2.0,0x3f7d8a);
+ // 4 모곡밤벌: 자갈 강변·소나무 캠핑·텐트
+ g=decorGroup(4);disc(g,0,1.2,17,12,0x8a9a7a,.018);disc(g,8.8,-1,5.8,10,0x3f8a9a,.028);
+ pathDiscs(g,[[0,8],[0,5.2],[0,2.6],[-3,1.2],[-6,1.2],[3.2,1.2]],0xb8a888);
+ [[-7.5,4.8,0xe8843c,.4],[-8.2,.2,0x2f8a9a,-.3],[-6.8,-3.6,0xe8b84b,.2]].forEach(p=>miniTent(4,g,p[0],p[1],p[2],p[3]));
+ [[-11,6.5],[-11,-2],[4.8,-4.6],[5.6,5.8]].forEach(p=>pineAt(4,g,p[0],p[1],.9,0x2e6b46));
+ for(let i=0;i<42;i++){const x=3.4+((i*41)%72)/10,z=-4.8+((i*53)%118)/10;
+  g.add(sph(.16+((i*7)%10)/48,mat(i%4?0x9aa39b:0xc7b299,1),x,.10,z,1,.52,.82));}
+ crate(4,g,-4.4,6.4,0x9a6a42,.3);wideBench(g,-3.8,-2.8,.4);smallSign(g,-2.5,-2.0,0x2e6b46);
+ // 5 임진강: 주상절리 절벽·바위길·강
+ g=decorGroup(5);disc(g,0,1.2,17,12,0x6d7a72,.018);disc(g,0,-6.5,17,3.1,0x2f7186,.030);
+ pathDiscs(g,[[0,8],[0,5.2],[0,2.6],[-3.2,1.2],[3.2,1.2],[6.2,1.2]],0x9aa39b);
+ for(let i=0;i<13;i++){const x=-8.4+i*1.4,h=2.0+((i*37)%18)/8;
+  const col=mesh(new THREE.CylinderGeometry(.52,.62,h,6),mat(i%2?0x5f6d73:0x718087,1),x,h/2,-5.25-Math.abs(i-6)*.08);
+  col.rotation.y=i*.31;g.add(col);g.add(sph(.52,mat(0x8b9a9c,1),x,h+.04,col.position.z,1,.20,1));addObstacle(5,x,-5.25,.62);}
+ [[-7,2.8,1.0],[-5.8,-1.8,.78],[7.2,3.4,.92],[6.1,-2.0,.72],[9.5,.8,1.1]].forEach(p=>rockAt(5,g,p[0],p[1],p[2],0x66767d));
+ reedBed(g,3.8,-3.7,18,0x6a8a58);smallSign(g,-2.5,-2.0,0x54666e);
+ // 6 와온: 노을 갯벌·물길·기울어진 배·갈대·게 구멍
+ g=decorGroup(6);disc(g,0,1.2,17,12,0x9a7a62,.018);disc(g,0,-6.3,17,3.3,0xd9906a,.030);
+ [[-6,-2.8,4.8,.55,.35],[0,-3.6,5.6,.62,-.2],[6,-2.7,4.6,.5,.28],[-3.5,.4,3.8,.42,-.5],[4.2,3.8,4.2,.45,.45]]
+  .forEach(p=>disc(g,p[0],p[1],p[2],p[3],0xe8a878,.036,p[4],.88));
+ pathDiscs(g,[[0,8],[0,5.4],[0,2.8],[-3,1.2],[3,1.2]],0xb08a6a);
+ boatAt(6,g,-4.3,-2.5,.35,0x7a4a2e,.16);boatAt(6,g,4.5,-2.0,-.28,0x2f6f7a,-.13);boatAt(6,g,6.8,3.8,.7,0x9a5a34,.10);
+ reedBed(g,-4.8,3.2,26);reedBed(g,-3.6,-3.9,20);reedBed(g,3.8,-4.2,20);reedBed(g,5.2,4.6,18);
+ for(let i=0;i<36;i++){const x=-8+((i*47)%160)/10,z=-3.8+((i*59)%105)/10;
+  if(Math.abs(x)<1.7&&z>-1)continue;g.add(sph(.13,mat(0x6e5040,1),x,.055,z,1,.28,1));}
+ shellPatch(g,2.8,-2.0,16);smallSign(g,-2.5,-1.7,0xa85f3d);
+ // 7 장호항: 부두·배·등대·상자·투명 바다
+ g=decorGroup(7);disc(g,0,1.2,17,12,0x9aa8a2,.018);disc(g,0,-6.2,17,3.6,0x2f9ab8,.030);
+ pathDiscs(g,[[0,8],[0,5.2],[0,2.6],[-3.4,1.2],[3.4,1.2],[0,-1.2],[0,-3.4]],0xc8d4cc);
+ for(let i=0;i<7;i++){const plank=sph(1,mat(0x8a6a48),0,.28,-2.2-i*.72,1.05,.16,.34);g.add(plank);}
+ [-1.05,1.05].forEach(x=>[-2.4,-4.4,-6.2].forEach(z=>g.add(cap(.09,.75,mat(0x6e4525),x,.55,z))));
+ boatAt(7,g,-5.2,-4.3,.22,0xd96a3d);boatAt(7,g,4.9,-4.6,-.18,0x2f7d9a);boatAt(7,g,7.8,-2.6,.42,0xe8e0cc);
+ addLighthouse(g,-9.6,-4.8,3.2,0xffffff,0x2f7d9a);addObstacle(7,-9.6,-4.8,.78);
+ [[-6.8,3.8,0x9a6a42],[-5.7,4.7,0x3f7d8a],[6.6,4.4,0xe8843c],[7.7,3.4,0x9a6a42]].forEach(p=>crate(7,g,p[0],p[1],p[2],p[0]*.1));
+ [[-8.8,-1.2,.8],[9.2,.6,.9],[-4.6,-3.2,.55],[3.8,-3.0,.5]].forEach(p=>rockAt(7,g,p[0],p[1],p[2],0x7b8a91));
+ smallSign(g,-2.5,-1.8,0x2f7d9a);
+ // 8 방태산: 계곡물 대각선·폭포·다리·숲·이끼 바위
+ g=decorGroup(8);disc(g,0,1.2,17,12,0x4e7a52,.018);
+ [[-6,5.8,4.6,.75,.65],[-2.5,2.8,4.8,.82,.65],[1.2,-.2,4.8,.88,.65],[4.8,-3.2,4.6,.95,.65]]
+  .forEach(p=>disc(g,p[0],p[1],p[2],p[3],0x54b8c8,.034,p[4],.92));
+ pathDiscs(g,[[0,8.2],[0,5.6],[-3.2,1.2],[3.4,1.2],[-6.4,1.2]],0x8a9a7a);
+ [[-8.8,5.8],[-9.4,.4],[-8.4,-4.2],[8.8,5.6],[9.4,-.4],[8.2,-4.4],[-5.8,7.6],[6.2,7.8]]
+  .forEach(p=>pineAt(8,g,p[0],p[1],.92,0x256b4a));
+ [[-5.6,-2.6,1.0],[6.4,2.6,.9],[-3.8,5.2,.72],[4.6,-4.8,1.05]].forEach(p=>rockAt(8,g,p[0],p[1],p[2],0x5f7a6d));
+ for(let i=0;i<8;i++){const x=-2.8+i*.8,y=.62+Math.sin(i/7*Math.PI)*.55;g.add(sph(.40,mat(0x9a6a42),x,y,-2.9,1,.30,.58));}
+ flowerPatch(g,-4.4,3.6,[0xffffff,0xf2c9d8,0xa8d8c8],22);reedBed(g,5.8,-2.2,16,0x5a9a68);
+ smallSign(g,-2.5,-1.8,0x256b4a);
+ decorGroups[0]=null;
+})();
+
+let placeVisualReady=false;
+function applyPlaceVisual(i){
+ baseVillageObjects.forEach(o=>{
+  if(o===hero||o===tent||o===cat||o.isLight||o.isSprite||o.position.z<-11)return;
+  o.visible=i===0;
+ });
+ wideGroups.forEach((g,gi)=>g.visible=i===0&&gi===0);
+ landmarkGroups.forEach((g,gi)=>{if(gi>0)g.children.forEach(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==='CircleGeometry')o.visible=false;});});
+ decorGroups.forEach((g,gi)=>{if(g)g.visible=gi===i;});
+ const sky=baseVillageObjects.find(o=>o.position&&o.position.z<-18&&o.material&&o.material.map);
+ if(sky)sky.material.color.setHex([0xffffff,0xd8ecff,0xffe2b8,0xd8ecff,0xffe8c0,0xcfe0ff,0xffc49a,0xe8f4ff,0xd8ffe8][i]||0xffffff);
+ if(!placeVisualReady){
+  placeVisualReady=true;
+  // 마을 전경 소나무·바위를 옆으로 빼고 줄여 캐릭터를 가리지 않게 한다.
+  baseVillageObjects.forEach(o=>{
+   const x=o.position.x,z=o.position.z;
+   if(Math.abs(x+5.6)<.1&&Math.abs(z-1.2)<.1){o.position.set(-7.8,0,-.8);o.scale.setScalar(.68);}
+   if(Math.abs(x-7.9)<.1&&Math.abs(z-.8)<.1){o.position.set(9.2,0,-1.0);o.scale.setScalar(.68);}
+   if(Math.abs(x+4.7)<.1&&Math.abs(z+3.2)<.1)o.scale.setScalar(.84);
+   if(Math.abs(x-6.6)<.1&&Math.abs(z+2.2)<.1)o.scale.setScalar(.84);
+   if(z>3.2&&o.isMesh&&o.geometry&&o.geometry.type==='IcosahedronGeometry')o.scale.multiplyScalar(.68);
+   if(Math.abs(x-1.62)<.1&&Math.abs(z-3.85)<.1){o.position.set(2.75,0,2.75);o.scale.setScalar(.72);}
+  });
+  wideGroups[0].traverse(o=>{
+   if(o.isMesh&&o.position.y>1.1&&o.position.y<1.45&&o.scale.x>.9)o.scale.multiplyScalar(.62);
+   if(o.isMesh&&o.position.y>.4&&o.position.y<.58&&o.scale.x>1)o.scale.multiplyScalar(.74);
+  });
+ }
+}
+const origSetPlace=setPlace;
+setPlace=function(i,announce=true){
+ origSetPlace(i,announce);applyPlaceVisual(i);
+ heroPos.set(0,0,1.2);heroVel.x=0;heroVel.z=0;camOrbit=0;zoomDist=1;targetRot=.35;rot=.35;window.__camSnap=true;
+ currentZone=zoneAt(heroPos.x,heroPos.z);$('zoneBadge').textContent='📍 '+currentZone;
+};
+function resetToCenter(msg=true){
+ if(mode==='act')hideActUI();
+ mode='village';heroPos.set(0,0,1.2);heroVel.x=0;heroVel.z=0;camOrbit=0;zoomDist=1;targetRot=.35;rot=.35;window.__camSnap=true;
+ $('pad').style.display='block';$('chatbar').style.display=mini.act===6||mini.act===7?'none':'flex';
+ $('side').style.display='flex';$('zoom').style.display='flex';
+ currentZone=zoneAt(heroPos.x,heroPos.z);$('zoneBadge').textContent='📍 '+currentZone;
+ caption('🏠 '+places[placeIdx][0]+' 중심으로 돌아왔어요');
+ if(msg)toast('🏠 중심으로 돌아왔어요');
+}
+$('resetBtn').onclick=()=>resetToCenter(true);
+document.querySelectorAll('#pad button').forEach(b=>b.addEventListener('pointerdown',e=>{try{b.setPointerCapture(e.pointerId);}catch(_){}}));
+
+// ===== 활동 미니게임: 타이밍·선택·걷기 목표, 3라운드·점수·보상 =====
+const miniDefs={
+ 0:{type:'timing',title:'🔥 마시멜로 굽기',desc:'움직이는 빛이 노란 구간에 들어오면 눌러요',speed:.82},
+ 1:{type:'choice',title:'⛺ 랜턴 빛 고르기',desc:'텐트 안을 따뜻하게 밝힐 빛을 골라요'},
+ 2:{type:'timing',title:'✨ 별똥별 소원',desc:'별똥별이 노란 구간을 지날 때 눌러요',speed:.95},
+ 3:{type:'timing',title:'🎣 찌 타이밍',desc:'찌가 노란 구간에 닿을 때 당겨요',speed:1.08},
+ 4:{type:'timing',title:'🛶 노 젓기 박자',desc:'물결 박자에 맞춰 노란 구간에서 눌러요',speed:.78},
+ 5:{type:'choice',title:'🐱 고양이 장난감',desc:'고양이가 보는 방향으로 장난감을 흔들어요'},
+ 6:{type:'walk',title:'🚶 산책 목표',desc:'빛나는 목표 지점까지 걸어가요'},
+ 7:{type:'choice',title:'👋 인사 맞추기',desc:'친구가 보여주는 인사 표시를 골라요'},
+ 8:{type:'choice',title:'🎸 기타 음 맞추기',desc:'들려주는 음을 골라 연주해요'},
+ 9:{type:'timing',title:'🌙 해먹 박자',desc:'해먹이 가장 포근하게 흔들릴 때 눌러요',speed:.66},
+ 10:{type:'timing',title:'🪓 장작 패기',desc:'도끼가 노란 구간에 닿을 때 내려쳐요',speed:1.12},
+ 11:{type:'timing',title:'☕ 커피 따르기',desc:'커피가 넘치지 않게 노란 구간에서 눌러요',speed:.88}};
+const mini={act:-1,round:0,score:0,active:false,complete:false,marker:0,dir:1,target:.42,width:.22,last:0,correct:null,walkTarget:null,roundStart:0,feedbackUntil:0};
+window.__mini=mini;
+function miniMeta(extra=''){$('miniMeta').textContent='라운드 '+Math.min(3,Math.max(1,mini.round))+'/3 · 점수 '+mini.score+(extra?' · '+extra:'');}
+function shuffle(a){return a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);}
+function startMini(i){
+ const def=miniDefs[i];if(!def)return;
+ mini.act=i;mini.round=0;mini.score=0;mini.active=true;mini.complete=false;mini.marker=0;mini.dir=1;
+ $('miniPanel').style.display='block';$('miniTitle').textContent=def.title;
+ if(i===6||i===7)$('chatbar').style.display='none';
+ nextMiniRound();
+}
+function stopMini(){mini.active=false;mini.act=-1;mini.complete=false;$('miniPanel').style.display='none';}
+function nextMiniRound(){
+ if(mini.act<0)return;
+ mini.round++;
+ if(mini.round>3){completeMini();return;}
+ const def=miniDefs[mini.act],choices=$('miniChoices'),track=$('miniTrack');
+ mini.roundStart=performance.now();mini.feedbackUntil=0;
+ $('miniDesc').textContent=def.desc;miniMeta();
+ choices.innerHTML='';choices.style.display='none';track.style.display='none';
+ if(def.type==='timing'){
+  mini.width=.24-(mini.round-1)*.035;mini.target=.16+Math.random()*(.84-mini.width);
+  mini.marker=Math.random()*.25;mini.dir=1;track.style.display='block';
+  const tg=$('miniTarget');tg.style.left=(mini.target*100)+'%';tg.style.width=(mini.width*100)+'%';
+  $('actBtn').textContent='🎯 지금!';$('actBtn').style.display='block';
+ }else if(def.type==='choice'){
+  $('actBtn').style.display='none';choices.style.display='flex';
+  let prompt='',opts=[];
+  if(mini.act===1){prompt='따뜻한 빛은 어느 색일까요?';opts=[['🟠 따뜻한 주황',1],['🔵 차가운 파랑',0],['🟣 보라빛',0]];}
+  if(mini.act===5){const dirs=[['⬅️ 왼쪽','left'],['⬆️ 가운데','center'],['➡️ 오른쪽','right']];
+   const pick=dirs[Math.floor(Math.random()*3)];mini.correct=pick[1];
+   prompt='고양이가 '+pick[0]+'을 보고 있어요';opts=dirs.map(d=>[d[0],d[1]===mini.correct?1:0]);}
+  if(mini.act===7){const syms=[['♥ 사랑 인사','♥'],['♪ 노래 인사','♪'],['★ 별 인사','★']];
+   const pick=syms[Math.floor(Math.random()*3)];mini.correct=pick[1];
+   prompt='친구가 '+pick[1]+' 표시를 보여줬어요';opts=syms.map(d=>[d[0],d[1]===mini.correct?1:0]);}
+  if(mini.act===8){const notes=[['🎵 도','도',262],['🎵 미','미',330],['🎵 솔','솔',392]];
+   const pick=notes[Math.floor(Math.random()*3)];mini.correct=pick[1];
+   prompt='지금 음은 '+pick[1]+'예요. 같은 음을 골라요';opts=notes.map(d=>[d[0],d[1]===mini.correct?1:0]);
+   if(audioReady())pluck(pick[2],0,.12);}
+  $('miniDesc').textContent=prompt;
+  shuffle(opts).forEach(o=>{const b=document.createElement('button');b.textContent=o[0];
+   b.onclick=()=>answerMini(o[1]?100:20,o[1]?'정확해요!':'괜찮아요, 다음 라운드예요');choices.appendChild(b);});
+ }else if(def.type==='walk'){
+  $('actBtn').style.display='none';
+  const targets=[[-8,1.2],[8,1.2],[0,-5.2],[0,8.4],[-6.5,6.5],[6.5,6.5]];
+  mini.walkTarget=targets[(mini.round+placeIdx)%targets.length];
+  $('miniDesc').textContent='목표 지점까지 걸어가요 · 방향키를 눌러 이동해요';miniMeta('목표까지 계산 중');
+ }
+}
+function answerMini(points,msg){
+ if(!mini.active||mini.complete||performance.now()<mini.feedbackUntil)return;
+ mini.score+=points;mini.feedbackUntil=performance.now()+720;
+ $('miniDesc').textContent=msg+' · +'+points+'점';miniMeta();
+ actAnimT=1;if(mini.act===0||mini.act===8)flameBoost=.45;
+ if(audioReady())actSound(mini.act,points>=90?2:(points>=50?1:0));
+ spawnBurst(heroPos.x,3.0,heroPos.z+.8,points>=90?0xffe9a8:0xbfe6ff,points>=90?18:10,1.4,1.7);
+ setTimeout(()=>{if(mini.active&&mini.act===currentAct)nextMiniRound();},mini.act===6?430:740);
+}
+function pressMini(){
+ if(mini.complete){startMini(mini.act);return;}
+ const def=miniDefs[mini.act];if(!def||def.type!=='timing')return;
+ const center=mini.target+mini.width/2,dist=Math.abs(mini.marker-center);
+ const points=dist<=mini.width/4?100:(mini.marker>=mini.target&&mini.marker<=mini.target+mini.width?65:(dist<=.16?30:10));
+ answerMini(points,points===100?'완벽한 타이밍이에요!':points===65?'좋아요!':points===30?'아깝지만 해냈어요':'조금 빗나갔어요');
+}
+function completeMini(){
+ mini.complete=true;mini.active=true;
+ const bonus=Math.max(2,Math.round(mini.score/30));
+ state.coins+=bonus;saveState();
+ const grade=mini.score>=260?'🌟 최고예요':mini.score>=180?'✨ 아주 좋아요':'🌿 포근하게 해냈어요';
+ $('miniDesc').textContent=grade+' · 보너스 🪙 +'+bonus;
+ $('miniMeta').textContent='최종 점수 '+mini.score+'/300 · 보너스 🪙 +'+bonus;
+ $('miniTrack').style.display='none';
+ const choices=$('miniChoices');choices.innerHTML='';choices.style.display='flex';
+ const again=document.createElement('button');again.textContent='↻ 다시 하기';again.onclick=()=>startMini(mini.act);choices.appendChild(again);
+ const done=document.createElement('button');done.textContent=mini.act===6||mini.act===7?'🌿 계속 쉬기':'🏕 마을로';
+ done.onclick=()=>{if(mini.act===6||mini.act===7){stopMini();$('chatbar').style.display='flex';caption('천천히 걸어보세요');}else{mode='village';hideActUI();caption('천천히 걸어보세요');}};
+ choices.appendChild(done);
+ addRecord('미니게임 완료 · '+acts[mini.act][1]+' · '+mini.score+'점 · 🪙 +'+bonus);
+ toast(grade+' · '+mini.score+'점 · 🪙 +'+bonus);chime();
+ if(mini.act!==6&&mini.act!==7&&seq.act<0)startSeq(mini.act);
+ else spawnBurst(heroPos.x,3.2,heroPos.z+.8,0xffe9a8,22,1.8,2.0);
+ $('actBtn').textContent='↻ 다시 하기';$('actBtn').style.display=miniDefs[mini.act].type==='timing'?'block':'none';
+}
+$('actBtn').onclick=()=>{ensureAudio();if(mini.act===currentAct&&mini.active)pressMini();};
+acts.forEach((a,i)=>{const orig=a[2];a[2]=()=>{orig();startMini(i);};});
+const origHideActUI=hideActUI;
+hideActUI=function(){stopMini();origHideActUI();};
+const origEnterVillage=enterVillage;
+enterVillage=function(){origEnterVillage();applyPlaceVisual(placeIdx);};
+applyPlaceVisual(placeIdx);
+if(currentAct>=0&&mode==='act')startMini(currentAct);
+
+// 미니게임 마커·걷기 목표·장소 장식 움직임·갇힘 감지
+let stuckPos={x:heroPos.x,z:heroPos.z},stuckSince=performance.now(),stuckWarned=false;
+function patchLoop(now){
+ requestAnimationFrame(patchLoop);
+ const dt=Math.min(.05,(now-(mini.last||now))/1000);mini.last=now;
+ const t=now/1000;
+ animatedDecor.forEach(a=>{
+  const g=a.m.parent;if(g&&!g.visible)return;
+  if(a.type==='boat'){a.m.position.y=a.y+Math.sin(t*1.35+a.ph)*.055;a.m.rotation.x=Math.cos(t*.9+a.ph)*.018;}
+  if(a.type==='reed')a.m.rotation.z=Math.sin(t*1.35+a.ph)*.075;
+ });
+ $('resetBtn').style.display=(mode==='village'&&$('sheet').style.display!=='block')?'block':'none';
+ if(mini.active&&!mini.complete&&mini.act===currentAct){
+  const def=miniDefs[mini.act];
+  if(def&&def.type==='timing'&&now>=mini.feedbackUntil){
+   mini.marker+=mini.dir*dt*def.speed*(0.82+mini.round*.16);
+   if(mini.marker>1){mini.marker=1;mini.dir=-1;}if(mini.marker<0){mini.marker=0;mini.dir=1;}
+   $('miniMarker').style.left=(mini.marker*100)+'%';
+  }
+  if(def&&def.type==='walk'&&mini.walkTarget&&now>=mini.feedbackUntil){
+   const dx=mini.walkTarget[0]-heroPos.x,dz=mini.walkTarget[1]-heroPos.z,dist=Math.hypot(dx,dz);
+   const arrow=Math.abs(dx)>Math.abs(dz)?(dx>0?'➡️ 오른쪽':'⬅️ 왼쪽'):(dz>0?'⬇️ 아래쪽':'⬆️ 위쪽');
+   miniMeta(arrow+' · 목표까지 '+dist.toFixed(1)+'m');
+   if(dist<1.25){const sec=(now-mini.roundStart)/1000;answerMini(sec<9?100:(sec<16?70:45),'목표 지점에 도착했어요!');}
+  }
+ }
+ // 방향키를 누르는데 제자리면 리셋 버튼을 눈에 띄게 한다.
+ const trying=mode==='village'&&(keys.up||keys.down||keys.left||keys.right);
+ if(!trying||Math.hypot(heroPos.x-stuckPos.x,heroPos.z-stuckPos.z)>.18){
+  stuckPos={x:heroPos.x,z:heroPos.z};stuckSince=now;stuckWarned=false;$('resetBtn').classList.remove('pulse');
+ }else if(now-stuckSince>1500){
+  $('resetBtn').classList.add('pulse');
+  if(!stuckWarned){stuckWarned=true;toast('🏠 막히면 중심으로 버튼을 눌러요');}
+ }
+}
+requestAnimationFrame(patchLoop);
+window.__patchState=()=>({place:places[placeIdx][0],hero:[heroPos.x,heroPos.z],mini:{act:mini.act,round:mini.round,score:mini.score,active:mini.active,complete:mini.complete,marker:mini.marker,target:mini.target,width:mini.width,walkTarget:mini.walkTarget},
+ decorVisible:decorGroups.map(g=>!!(g&&g.visible)),wideVisible:wideGroups.map(g=>g.visible),
+ baseVisible:baseVillageObjects.filter(o=>o.visible).length,baseTotal:baseVillageObjects.length,
+ obstacles:(obstaclesByPlace[placeIdx]||[]).length,resetVisible:$('resetBtn').style.display,
+ miniPanel:$('miniPanel').style.display,miniTitle:$('miniTitle').textContent,miniDesc:$('miniDesc').textContent});
+
+// ===== v4.1 공개 서버 연결: 방 분리(마을당 30명·전체 240명) 서버에 입장·위치 공유 =====
 (function(){
  if(!/^https?:$/.test(location.protocol))return;
  let ws=null,myId=null,online=0,tries=0;

@@ -2,7 +2,7 @@
 // 주의: 게임은 온라인 멀티플레이가 핵심이라, 화면 파일만 가볍게 캐시하고
 // 항상 네트워크를 먼저 확인합니다(새 버전이 바로 보이도록). 오프라인에서는
 // 마지막으로 본 화면만 열리고 온라인 기능은 동작하지 않습니다.
-const CACHE = 'swimonrain-v4.0';
+const CACHE = 'swimonrain-v4.1';
 const CORE = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
